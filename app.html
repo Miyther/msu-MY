@@ -1,0 +1,3523 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MSU Personal Lab — Resumo, Neso Hoje, Recompensas &amp; API</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fontes: Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            lab: {
+              bg: '#080b10',
+              panel: '#0d121a',
+              card: '#131a26',
+              hover: '#192334',
+              border: '#202c40',
+              accent: '#38bdf8',
+              mint: '#34d399',
+              amber: '#fbbf24',
+              rose: '#fb7185',
+              violet: '#a78bfa',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Estilo customizado de scrollbars, números tabulares e micro-detalhes */
+    body {
+      background-color: #080b10;
+      color: #e6edf7;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Grade sutil estilo laboratório de dados */
+    .lab-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #080b10;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #202c40;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2e3f5c;
+    }
+
+    input[type="number"].no-spinner::-webkit-inner-spin-button,
+    input[type="number"].no-spinner::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    /* Destaque lateral suave ao passar o mouse em cada aba */
+    .side-tab-btn {
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .side-tab-btn:hover {
+      transform: translateX(4px);
+    }
+  </style>
+</head>
+<body class="lab-grid-bg min-h-screen flex flex-col">
+
+  <!-- Toast / Caixa de Notificação não-bloqueante -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Barra Superior de Status & Cotação (Somente o ícone do Kid de Soul Eater como marca) -->
+  <header class="sticky top-0 z-30 bg-[#080b10]/90 backdrop-blur-md border-b border-lab-border">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Marca: Somente o ícone SVG estilizado do Kid de Soul Eater -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button
+            id="btn-brand-home"
+            type="button"
+            title="RESUMO DE NESO"
+            aria-label="RESUMO DE NESO"
+            class="w-11 h-11 rounded-2xl bg-lab-panel hover:bg-lab-card border border-lab-border hover:border-amber-400/50 flex items-center justify-center shadow-inner transition cursor-pointer group"
+          >
+            <svg viewBox="0 0 120 120" class="w-8 h-8 transition-transform group-hover:scale-105" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <!-- Mecha/cabelo pontudo assimétrico no topo esquerdo -->
+              <path d="M44 26L22 8L34 33C26 40 22 50 22 61C22 81 38 96 58 96C78 96 94 81 94 61C94 41 78 26 58 26C53 26 48 27 44 29" fill="#0d121a" stroke="#e6edf7" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Preenchimento escuro da cabeça circular -->
+              <circle cx="58" cy="61" r="33" fill="#0d121a" stroke="#e6edf7" stroke-width="3.5"/>
+              <!-- Olhos expressivos -->
+              <path d="M38 52L51 56L41 61Z" fill="#e6edf7"/>
+              <path d="M78 52L65 56L75 61Z" fill="#e6edf7"/>
+              <!-- Detalhe central sutil (nariz/marca) -->
+              <ellipse cx="58" cy="61" rx="2.5" ry="1.8" fill="#38bdf8"/>
+              <!-- Sorriso dentado característico de Soul Eater -->
+              <path d="M39 71L45 66L51 77L58 67L65 77L71 66L77 71" stroke="#e6edf7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Linhas/braços angulares inferiores estilizados -->
+              <path d="M34 95L16 108L38 103L38 114L58 97L78 114L78 103L100 108L82 95" stroke="#e6edf7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div class="hidden sm:flex items-center gap-2 text-xs font-mono text-slate-400">
+            <span class="px-2 py-0.5 rounded-md bg-lab-card border border-lab-border text-amber-300">MSU</span>
+            <span>•</span>
+            <span id="header-char-summary" class="text-slate-300">Personagem não configurado</span>
+            <span class="hidden md:inline text-slate-600">|</span>
+            <span id="header-wallet-short" class="hidden md:inline text-emerald-300/90"></span>
+          </div>
+        </div>
+
+        <!-- Indicador rápido de salvamento no mobile -->
+        <span id="save-badge" class="lg:hidden text-[11px] font-mono px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+          Salvo
+        </span>
+      </div>
+
+      <!-- Controles de Cotação & Status da API -->
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <!-- Cotação NXPC/USD editável -->
+        <div class="flex items-center gap-2 bg-lab-panel border border-lab-border rounded-xl px-3 py-1.5">
+          <span class="text-xs text-slate-400 font-medium">NXPC/USD</span>
+          <span class="text-xs font-mono text-slate-500">$</span>
+          <input
+            id="nxpc-price-input"
+            type="number"
+            step="0.0001"
+            min="0"
+            class="w-20 bg-transparent text-emerald-400 font-mono font-semibold text-sm focus:outline-none focus:bg-lab-card rounded px-1 tabular-nums"
+            title="Edite manualmente ou clique em Atualizar NXPC"
+          />
+          <button
+            id="btn-refresh-nxpc"
+            type="button"
+            class="text-xs font-medium px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/30 transition flex items-center gap-1.5 cursor-pointer"
+            title="Buscar preço atual na API pública da CoinGecko"
+          >
+            <svg id="nxpc-spinner" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Atualizar NXPC</span>
+          </button>
+        </div>
+
+        <!-- Paridade Fixa & Valor de 1 NESO -->
+        <div class="hidden xl:flex items-center gap-2 bg-lab-panel border border-lab-border rounded-xl px-3 py-1.5 text-xs">
+          <span class="text-slate-400">Paridade:</span>
+          <span class="font-mono text-slate-200">100k NESO = 1 NXPC</span>
+          <span class="text-slate-600">|</span>
+          <span class="text-slate-400">1 NESO ≈</span>
+          <span id="header-one-neso-usd" class="font-mono text-sky-300 tabular-nums">$0.00000129</span>
+        </div>
+
+        <!-- Status MSU Open API (clicável para abrir aba 4) -->
+        <button
+          id="btn-api-status-pill"
+          type="button"
+          class="flex items-center gap-2 bg-lab-panel hover:bg-lab-card border border-amber-500/30 rounded-xl px-3 py-1.5 text-xs transition cursor-pointer"
+          title="Ver status e configuração da MSU Open API"
+        >
+          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span class="text-slate-300 font-medium">MSU Data:</span>
+          <span id="api-status-label" class="font-mono text-amber-300">Offline / Manual</span>
+        </button>
+
+        <span id="save-badge-desktop" class="hidden lg:inline-flex text-[11px] font-mono px-2.5 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+          localStorage ativo
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Layout em Grade: Somente Abas na Lateral Esquerda + Conteúdo Principal -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6">
+    <div class="flex flex-col md:flex-row gap-6 items-start">
+
+      <!-- ABAS APENAS NA LATERAL ESQUERDA DA TELA -->
+      <aside aria-label="Abas laterais" class="w-full md:w-56 shrink-0 md:sticky md:top-20">
+        <nav role="tablist" aria-label="Seções do aplicativo" class="flex flex-row md:flex-col gap-2 overflow-x-auto md:overflow-visible pb-1 md:pb-0">
+          <!-- Aba 1: REWARDS (Âmbar / Ouro — Aba Inicial) -->
+          <button
+            id="tab-btn-rewards"
+            role="tab"
+            aria-selected="false"
+            data-tab="rewards"
+            class="side-tab-btn tab-btn shrink-0 md:w-full px-4 py-3 rounded-xl text-left text-sm font-bold transition flex items-center justify-between gap-2 cursor-pointer bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 border border-amber-500/30 hover:border-amber-400/60"
+          >
+            <span class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]"></span>
+              <span>RESUMO DE NESO</span>
+            </span>
+          </button>
+
+          <button id="tab-btn-neso-today" role="tab" aria-selected="false" data-tab="neso-today"
+            class="side-tab-btn tab-btn shrink-0 md:w-full px-4 py-3 rounded-xl text-left text-sm font-bold transition flex items-center justify-between gap-2 cursor-pointer bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 border border-amber-500/30 hover:border-amber-400/60">
+            <span class="flex items-center gap-2.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span>NESO HOJE</span></span>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-400/25">FARM</span>
+          </button>
+
+          <!-- Aba 2: EXP HOJE (Violeta / Magenta) -->
+          <button
+            id="tab-btn-exp"
+            role="tab"
+            aria-selected="false"
+            data-tab="exp"
+            class="side-tab-btn tab-btn shrink-0 md:w-full px-4 py-3 rounded-xl text-left text-sm font-bold transition flex items-center justify-between gap-2 cursor-pointer bg-violet-500/10 hover:bg-violet-500/20 text-violet-200 border border-violet-500/30 hover:border-violet-400/60"
+          >
+            <span class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.7)]"></span>
+              <span>EXP HOJE</span>
+            </span>
+            <span id="badge-char-lv" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-violet-500/15 text-violet-300 border border-violet-400/25">Lv. —</span>
+          </button>
+
+          <!-- Aba 3: DROPS & BOSSES (Esmeralda / Ciano) -->
+          <button
+            id="tab-btn-drops-bosses"
+            role="tab"
+            aria-selected="false"
+            data-tab="drops-bosses"
+            class="side-tab-btn tab-btn shrink-0 md:w-full px-4 py-3 rounded-xl text-left text-sm font-bold transition flex items-center justify-between gap-2 cursor-pointer bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-200 border border-emerald-500/30 hover:border-emerald-400/60"
+          >
+            <span class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]"></span>
+              <span>RECOMPENSAS</span>
+            </span>
+            <span id="badge-drops-bosses-count" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">NESO</span>
+          </button>
+
+          <!-- Aba 4: API & DATA (Ciano / Azul) -->
+          <button
+            id="tab-btn-api"
+            role="tab"
+            aria-selected="false"
+            data-tab="api"
+            class="side-tab-btn tab-btn shrink-0 md:w-full px-4 py-3 rounded-xl text-left text-sm font-bold transition flex items-center justify-between gap-2 cursor-pointer bg-sky-500/10 hover:bg-sky-500/20 text-sky-200 border border-sky-500/30 hover:border-sky-400/60"
+          >
+            <span class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.7)]"></span>
+              <span>API &amp; DATA</span>
+            </span>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-400/25">WALLET</span>
+          </button>
+        </nav>
+      </aside>
+
+      <!-- ÁREA PRINCIPAL DAS ABAS -->
+      <div class="flex-1 space-y-6 min-w-0">
+
+        <!-- ========================================================= -->
+        <!-- ABA 1 (INICIAL): RESUMO DE NESO — VISÃO GERAL  -->
+        <!-- ========================================================= -->
+        <section id="tab-panel-rewards" role="tabpanel" aria-labelledby="tab-btn-rewards" class="hidden space-y-6">
+          <!-- Faixa de KPIs Consolidados -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-lab-panel border border-amber-500/30 rounded-2xl p-4 space-y-1">
+              <div class="flex items-center justify-between text-[11px] font-mono uppercase text-amber-300">
+                <span>Total Geral NESO</span>
+                <span>100k = 1 NXPC</span>
+              </div>
+              <div id="kpi-total-neso" class="text-xl sm:text-2xl font-bold font-mono text-white tabular-nums">0</div>
+              <div class="flex items-center justify-between text-xs font-mono text-slate-400 tabular-nums pt-0.5">
+                <span>FT: <strong id="kpi-drops-neso" class="text-emerald-300">0</strong></span>
+                <span>Boss/Field: <strong id="kpi-bosses-neso" class="text-amber-300">0</strong></span>
+              </div>
+            </div>
+
+            <div class="bg-lab-panel border border-violet-500/30 rounded-2xl p-4 space-y-1">
+              <div class="flex items-center justify-between text-[11px] font-mono uppercase text-violet-300">
+                <span>Equivalente NXPC</span>
+                <span>Swap &amp; Warp</span>
+              </div>
+              <div id="kpi-total-nxpc" class="text-xl sm:text-2xl font-bold font-mono text-violet-300 tabular-nums">0.0000</div>
+              <div class="text-xs font-mono text-slate-400 pt-0.5">Saldo convertido em NXPC</div>
+            </div>
+
+            <div class="bg-lab-panel border border-emerald-500/30 rounded-2xl p-4 space-y-1">
+              <div class="flex items-center justify-between text-[11px] font-mono uppercase text-emerald-300">
+                <span>Total Estimado USD</span>
+                <span>Dólar</span>
+              </div>
+              <div id="kpi-total-usd" class="text-xl sm:text-2xl font-bold font-mono text-emerald-400 tabular-nums">$0.00</div>
+              <div class="flex items-center justify-between text-xs font-mono text-slate-400 tabular-nums pt-0.5">
+                <span>FT: <strong id="kpi-drops-usd" class="text-emerald-300">$0.00</strong></span>
+                <span>Boss/Field: <strong id="kpi-bosses-usd" class="text-sky-300">$0.00</strong></span>
+              </div>
+            </div>
+
+            <div class="bg-lab-panel border border-sky-500/30 rounded-2xl p-4 space-y-1">
+              <div class="flex items-center justify-between text-[11px] font-mono uppercase text-sky-300">
+                <span>Estimativa BRL</span>
+                <label for="usd-brl-input" class="text-slate-400">USD/BRL</label>
+              </div>
+              <div id="kpi-total-brl" class="text-xl sm:text-2xl font-bold font-mono text-sky-300 tabular-nums">R$ 0,00</div>
+              <div class="flex items-center justify-between gap-2 text-xs font-mono text-slate-400 pt-0.5">
+                <span>Taxa:</span>
+                <input
+                  id="usd-brl-input"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  class="w-20 bg-lab-card border border-lab-border rounded px-1.5 py-0.5 text-right text-sky-200 focus:outline-none focus:border-sky-400 tabular-nums"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Faixa Superior da Aba Inicial: Cotações + Total de NESO da Semana Atual -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <!-- Cotações & Conversão (5 colunas) -->
+            <div hidden class="xl:col-span-5 bg-lab-panel border border-amber-500/35 rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-lab-border pb-3">
+                <div>
+                  <span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/30">RESUMO DE NESO • Cotações</span>
+                  <h2 class="text-lg font-bold text-white mt-1.5">Cotações &amp; Conversão</h2>
+                </div>
+                <span class="text-xs font-mono text-amber-300">100k = 1 NXPC</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div class="bg-lab-card border border-lab-border rounded-xl p-3.5 space-y-1">
+                  <label for="rewards-nxpc-usd-input" class="block text-xs text-slate-400">Cotação NXPC (USD)</label>
+                  <input
+                    id="rewards-nxpc-usd-input"
+                    type="number"
+                    step="0.0001"
+                    min="0"
+                    class="w-full bg-lab-panel border border-lab-border rounded-lg px-2.5 py-1.5 font-mono font-bold text-emerald-400 text-sm focus:outline-none focus:border-amber-400 tabular-nums"
+                  />
+                </div>
+                <div class="bg-lab-card border border-lab-border rounded-xl p-3.5 space-y-1">
+                  <label for="rewards-usd-brl-input" class="block text-xs text-slate-400">Cotação USD (BRL)</label>
+                  <input
+                    id="rewards-usd-brl-input"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    class="w-full bg-lab-panel border border-lab-border rounded-lg px-2.5 py-1.5 font-mono font-bold text-sky-300 text-sm focus:outline-none focus:border-amber-400 tabular-nums"
+                  />
+                </div>
+              </div>
+
+              <div class="bg-lab-card/80 border border-lab-border rounded-xl p-3.5 space-y-2 text-xs font-mono">
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-400">1 NESO em USD:</span>
+                  <span id="rewards-one-neso-usd" class="text-sky-300 font-semibold tabular-nums">$0.00000129</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-400">100.000 NESO (1 NXPC) em BRL:</span>
+                  <span id="rewards-100k-neso-brl" class="text-emerald-300 font-semibold tabular-nums">R$ 0,00</span>
+                </div>
+                <div class="flex items-center justify-between pt-1 border-t border-lab-border/70">
+                  <span class="text-slate-400">Carteira:</span>
+                  <span id="rewards-wallet-display" class="text-amber-300 truncate max-w-[210px]"></span>
+                </div>
+              </div>
+
+              <!-- Resumo Rápido do Personagem -->
+              <div class="bg-lab-card/60 border border-lab-border rounded-xl p-3.5 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="char-name-input" class="block text-[11px] text-slate-400 mb-1">Personagem</label>
+                    <input
+                      id="char-name-input"
+                      type="text"
+                      placeholder="Nome do personagem"
+                      class="w-full bg-lab-panel border border-lab-border rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+                  <div>
+                    <label for="char-job-input" class="block text-[11px] text-slate-400 mb-1">Classe / Job</label>
+                    <input
+                      id="char-job-input"
+                      type="text"
+                      placeholder="Ex: Bishop / Hero"
+                      class="w-full bg-lab-panel border border-lab-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5">
+                  <div>
+                    <label for="char-level-input" class="block text-[11px] text-slate-400 mb-1">Level</label>
+                    <input
+                      id="char-level-input"
+                      type="number"
+                      min="1"
+                      max="300"
+                      step="1"
+                      class="w-full bg-lab-panel border border-lab-border rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-amber-300 focus:outline-none focus:border-amber-400 tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label for="char-cp-input" class="block text-[11px] text-slate-400 mb-1">Combat Power</label>
+                    <input
+                      id="char-cp-input"
+                      type="number"
+                      min="0"
+                      step="100000"
+                      class="w-full bg-lab-panel border border-lab-border rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-emerald-300 focus:outline-none focus:border-amber-400 tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label for="char-exp-pct-input" class="block text-[11px] text-slate-400 mb-1">EXP Atual (%)</label>
+                    <input
+                      id="char-exp-pct-input"
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.01"
+                      class="w-full bg-lab-panel border border-lab-border rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-violet-300 focus:outline-none focus:border-amber-400 tabular-nums"
+                    />
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                  <span>CP: <strong id="char-cp-display" class="text-emerald-300">0</strong></span>
+                  <div class="w-28 h-2 bg-lab-panel rounded-full overflow-hidden border border-lab-border">
+                    <div id="char-exp-bar" class="h-full bg-violet-400 rounded-full transition-all" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Total de NESO da Semana Atual (7 colunas) -->
+            <div id="week-summary-card" class="bg-lab-panel border border-amber-500/35 rounded-2xl p-5 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-lab-border pb-3">
+                <div>
+                  <span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/30">Ciclo de Farm • 7 Dias</span>
+                  <h2 class="text-lg font-bold text-white mt-1.5">Total de NESO da Semana Atual</h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+                  <span id="week-cycle-range-label" class="px-2.5 py-1 rounded-lg bg-lab-card border border-lab-border text-slate-200">—</span>
+                  <span id="week-days-left-label" class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-400/25 text-amber-300">7 dia(s) p/ fechar 7d</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-lab-card border border-lab-border rounded-xl p-3.5">
+                  <span class="text-[10px] font-mono uppercase text-amber-300 block">NESO Semana</span>
+                  <div id="week-total-neso" class="text-base sm:text-lg font-bold font-mono text-white tabular-nums mt-0.5">0</div>
+                  <div id="week-field-neso-sub" class="text-[11px] font-mono text-emerald-300 tabular-nums mt-0.5">Field: 0 NESO</div>
+                </div>
+                <div class="bg-lab-card border border-lab-border rounded-xl p-3.5">
+                  <span class="text-[10px] font-mono uppercase text-violet-300 block">NXPC Semana</span>
+                  <div id="week-total-nxpc" class="text-base sm:text-lg font-bold font-mono text-violet-300 tabular-nums mt-0.5">0.0000</div>
+                  <div class="text-[11px] font-mono text-slate-400 mt-0.5">Paridade 100k</div>
+                </div>
+                <div class="bg-lab-card border border-lab-border rounded-xl p-3.5">
+                  <span class="text-[10px] font-mono uppercase text-emerald-300 block">USD Semana</span>
+                  <div id="week-total-usd" class="text-base sm:text-lg font-bold font-mono text-emerald-400 tabular-nums mt-0.5">$0.00</div>
+                  <div class="text-[11px] font-mono text-slate-400 mt-0.5">Estimativa USD</div>
+                </div>
+                <div class="bg-lab-card border border-lab-border rounded-xl p-3.5">
+                  <span class="text-[10px] font-mono uppercase text-sky-300 block">BRL Semana</span>
+                  <div id="week-total-brl" class="text-base sm:text-lg font-bold font-mono text-sky-300 tabular-nums mt-0.5">R$ 0,00</div>
+                  <div class="text-[11px] font-mono text-slate-400 mt-0.5">Estimativa BRL</div>
+                </div>
+              </div>
+
+              <!-- Lançamento de NESO do FIELD & Fechamento de 7 em 7 Dias -->
+              <div class="bg-lab-card/70 border border-lab-border rounded-xl p-4 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Farm do FIELD (7 em 7 Dias)</span>
+                    <span id="field-current-week-sum" class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">0 NESO</span>
+                  </div>
+                  <span class="text-[11px] font-mono text-slate-400">Fecha sozinha após 7 dias</span>
+                  <div hidden class="flex items-center gap-2">
+                    <label for="field-week-start-input" class="text-[11px] font-mono text-slate-400">Início 7d:</label>
+                    <input
+                      id="field-week-start-input"
+                      type="date"
+                      class="bg-lab-panel border border-lab-border rounded-lg px-2 py-1 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-400"
+                    />
+                    <button
+                      id="btn-close-week-cycle"
+                      type="button"
+                      class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition cursor-pointer"
+                    >
+                      Fechar Semana (7 Dias)
+                    </button>
+                  </div>
+                </div>
+
+                <form id="form-field-neso" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
+                  <div>
+                    <label for="field-neso-date" class="block text-[11px] text-slate-400 mb-1">Data</label>
+                    <input
+                      id="field-neso-date"
+                      type="date"
+                      class="w-full bg-lab-panel border border-lab-border rounded-xl px-2.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-emerald-400"
+                    />
+                  </div>
+                  <div>
+                    <label for="field-neso-amount" class="block text-[11px] text-slate-400 mb-1">NESO Farmado (FIELD)</label>
+                    <input
+                      id="field-neso-amount"
+                      type="number"
+                      min="1"
+                      step="1"
+                      placeholder="Ex: 1250000"
+                      class="w-full bg-lab-panel border border-lab-border rounded-xl px-3 py-2 text-xs font-mono text-emerald-300 focus:outline-none focus:border-emerald-400 tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label for="field-neso-note" class="block text-[11px] text-slate-400 mb-1">Mapa / Observação</label>
+                    <input
+                      id="field-neso-note"
+                      type="text"
+                      placeholder="Ex: Odium / Shangri-La"
+                      class="w-full bg-lab-panel border border-lab-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400"
+                    />
+                  </div>
+                  <div>
+                    <button
+                      type="submit"
+                      class="w-full px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition cursor-pointer"
+                    >
+                      + Somar FIELD
+                    </button>
+                  </div>
+                </form>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-1">
+                  <div class="lg:col-span-7 bg-lab-panel border border-lab-border rounded-xl overflow-hidden">
+                    <div class="overflow-x-auto max-h-40 overflow-y-auto">
+                      <table class="w-full text-left border-collapse">
+                        <thead>
+                          <tr class="bg-lab-card border-b border-lab-border text-[10px] font-mono uppercase text-slate-400 sticky top-0">
+                            <th class="py-2 px-3">Data</th>
+                            <th class="py-2 px-3">Nota</th>
+                            <th class="py-2 px-3 text-right">NESO</th>
+                            <th class="py-2 px-3 text-right">USD</th>
+                            <th class="py-2 px-2 text-center w-8"></th>
+                          </tr>
+                        </thead>
+                        <tbody id="field-logs-body" class="divide-y divide-lab-border/60 text-xs"></tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div class="lg:col-span-5 bg-lab-card/80 border border-lab-border rounded-xl p-3 space-y-2 max-h-40 overflow-y-auto text-xs font-mono">
+                    <div class="text-[10px] uppercase text-slate-400 font-bold">Semanas Fechadas (7d)</div>
+                    <div id="weekly-closures-list" class="space-y-2"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Histórico: hoje (bosses diários), 30 dias e comparação de meses -->
+          <div class="bg-lab-panel border border-amber-500/35 rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-lab-border pb-3">
+              <div>
+                <span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/30">Histórico • 30 dias</span>
+                <h2 class="text-lg font-bold text-white mt-1.5">NESO por Dia, Semana e Mês</h2>
+              </div>
+              <span id="hist-update-label" class="text-xs font-mono text-slate-400">Atualiza todo dia às 21:05</span>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="bg-lab-card border border-lab-border rounded-xl p-3.5"><span class="text-[10px] font-mono uppercase text-emerald-300 block">Bosses diários hoje</span><div id="hist-today-daily" class="text-lg font-bold font-mono text-white tabular-nums mt-0.5">0</div><div id="hist-today-usd" class="text-[11px] font-mono text-emerald-400">$0.00</div></div>
+              <div class="bg-lab-card border border-lab-border rounded-xl p-3.5"><span class="text-[10px] font-mono uppercase text-amber-300 block">30 dias • NESO</span><div id="m30-neso" class="text-lg font-bold font-mono text-white tabular-nums mt-0.5">0</div><div id="m30-split" class="text-[11px] font-mono text-slate-400">—</div></div>
+              <div class="bg-lab-card border border-lab-border rounded-xl p-3.5"><span class="text-[10px] font-mono uppercase text-sky-300 block">30 dias • USD / BRL</span><div id="m30-usd" class="text-lg font-bold font-mono text-emerald-400 tabular-nums mt-0.5">$0.00</div><div id="m30-brl" class="text-[11px] font-mono text-sky-300">R$ 0,00</div></div>
+              <div class="bg-lab-card border border-lab-border rounded-xl p-3.5"><span class="text-[10px] font-mono uppercase text-violet-300 block">Média / melhor dia</span><div id="m30-avg" class="text-lg font-bold font-mono text-white tabular-nums mt-0.5">0</div><div id="m30-best" class="text-[11px] font-mono text-slate-400">—</div></div>
+            </div>
+            <div id="hist-bars" class="flex items-end gap-1 h-20 bg-lab-card border border-lab-border rounded-xl p-2"></div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs font-mono">
+                <thead><tr class="text-[10px] uppercase text-slate-500 text-right"><th class="py-2 px-2 text-left">Mês</th><th class="px-2">Diário</th><th class="px-2">Semanal</th><th class="px-2">Field</th><th class="px-2">Total NESO</th><th class="px-2">USD</th><th class="px-2">BRL</th><th class="px-2">vs mês ant.</th></tr></thead>
+                <tbody id="hist-months-body" class="divide-y divide-lab-border/60"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Resumo de Fontes de Rewards -->
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
+            <div class="bg-lab-panel border border-lab-border rounded-xl p-3.5">
+              <span class="text-[10px] font-mono uppercase text-amber-300 block">Lucky NESO</span>
+              <div id="rewards-lucky-neso" class="text-sm font-bold font-mono text-white tabular-nums mt-1">0</div>
+              <div id="rewards-lucky-usd" class="text-xs font-mono text-emerald-400 tabular-nums mt-0.5">$0.00</div>
+            </div>
+            <div class="bg-lab-panel border border-lab-border rounded-xl p-3.5">
+              <span class="text-[10px] font-mono uppercase text-sky-300 block">Power Crystal</span>
+              <div id="rewards-crystal-neso" class="text-sm font-bold font-mono text-white tabular-nums mt-1">0</div>
+              <div id="rewards-crystal-usd" class="text-xs font-mono text-emerald-400 tabular-nums mt-0.5">$0.00</div>
+            </div>
+            <div class="bg-lab-panel border border-lab-border rounded-xl p-3.5">
+              <span class="text-[10px] font-mono uppercase text-emerald-300 block">FT Drops</span>
+              <div id="rewards-ft-neso" class="text-sm font-bold font-mono text-white tabular-nums mt-1">0</div>
+              <div id="rewards-ft-usd" class="text-xs font-mono text-emerald-400 tabular-nums mt-0.5">$0.00</div>
+            </div>
+            <div class="bg-lab-panel border border-lab-border rounded-xl p-3.5">
+              <span class="text-[10px] font-mono uppercase text-violet-300 block">Total NXPC</span>
+              <div id="rewards-total-nxpc" class="text-sm font-bold font-mono text-violet-300 tabular-nums mt-1">0.0000</div>
+              <div class="text-xs font-mono text-slate-400 mt-0.5">100k = 1 NXPC</div>
+            </div>
+            <div class="col-span-2 lg:col-span-1 bg-lab-panel border border-amber-500/30 rounded-xl p-3.5">
+              <span class="text-[10px] font-mono uppercase text-amber-300 block">Total USD Geral</span>
+              <div id="rewards-total-usd" class="text-sm font-bold font-mono text-emerald-400 tabular-nums mt-1">$0.00</div>
+              <div class="text-xs font-mono text-slate-400 mt-0.5">Todas as fontes</div>
+            </div>
+          </div>
+
+          <!-- Ações de Backup / Reset -->
+          <div class="bg-lab-panel border border-lab-border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs text-slate-400 font-mono">
+              Backup e restauração dos dados locais (JSON)
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="btn-export-json"
+                type="button"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/35 transition cursor-pointer"
+              >
+                Exportar JSON
+              </button>
+              <label
+                for="import-json-input"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/35 transition cursor-pointer"
+              >
+                Importar JSON
+              </label>
+              <input id="import-json-input" type="file" accept="application/json" class="hidden" />
+              <button
+                id="btn-reset-defaults"
+                type="button"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-400/35 transition cursor-pointer"
+              >
+                Resetar Padrões
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-panel-neso-today" role="tabpanel" aria-labelledby="tab-btn-neso-today" class="hidden space-y-6">
+          <div class="bg-lab-panel border border-amber-500/35 rounded-2xl p-5 space-y-2">
+            <span class="text-[11px] font-mono uppercase text-amber-300">Acompanhamento do farm</span>
+            <h2 class="text-lg font-bold text-white">NESO HOJE</h2>
+            <p class="text-xs text-slate-400">Registre os ganhos de FIELD e acompanhe o acumulado do ciclo atual. Os registros ficam salvos neste navegador.</p>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ABA 2: EXP HOJE — RASTREADOR DIÁRIO & SIMULADOR DE LEVEL  -->
+        <!-- ========================================================= -->
+        <section id="tab-panel-exp" role="tabpanel" aria-labelledby="tab-btn-exp" class="hidden space-y-6">
+          <!-- Personagem ativo (dados vêm da API; troca de personagem muda imagem e números) -->
+          <div class="bg-lab-panel border border-violet-500/35 rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-lab-border pb-3">
+              <div>
+                <span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-400/30">EXP HOJE • Personagem</span>
+                <h2 class="text-lg font-bold text-white mt-1.5">Level &amp; XP</h2>
+              </div>
+              <span id="exp-data-source" class="text-xs font-mono text-amber-300">Aguardando API</span>
+            </div>
+            <div id="exp-char-chips" class="flex flex-wrap gap-2"></div>
+            <div class="flex flex-col sm:flex-row gap-5">
+              <div class="shrink-0 flex flex-col items-center gap-2">
+                <div class="w-40 h-40 rounded-2xl bg-lab-card border border-lab-border flex items-center justify-center overflow-hidden">
+                  <img id="exp-char-img" alt="Personagem" class="max-w-full max-h-full" style="image-rendering: pixelated;" />
+                </div>
+                <span id="exp-char-name" class="text-sm font-bold text-white"></span>
+                <span id="exp-char-job" class="text-xs font-mono text-slate-400"></span>
+              </div>
+              <div class="flex-1 space-y-4">
+                <div>
+                  <div class="flex items-end justify-between text-sm font-mono">
+                    <span id="exp-char-level" class="text-2xl font-bold text-white"></span>
+                    <span id="exp-char-pct" class="text-violet-300"></span>
+                  </div>
+                  <div class="h-2.5 bg-lab-card rounded-full overflow-hidden mt-2"><div id="exp-char-bar" class="h-full bg-violet-400 rounded-full transition-all" style="width:0%"></div></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="exp-tiles"></div>
+                <div class="flex flex-wrap items-end gap-3 bg-lab-card border border-lab-border rounded-xl p-3">
+                  <div>
+                    <label for="exp-target-level" class="block text-[11px] text-slate-400 mb-1">Level alvo</label>
+                    <input id="exp-target-level" type="number" min="1" max="300" step="1" class="w-24 bg-lab-panel border border-lab-border rounded-lg px-2 py-1.5 text-sm font-mono font-bold text-violet-300 focus:outline-none focus:border-violet-400 tabular-nums" />
+                  </div>
+                  <div id="exp-target-result" class="flex-1 min-w-[200px] text-xs font-mono text-slate-300"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <details class="bg-lab-panel border border-lab-border rounded-2xl">
+            <summary class="cursor-pointer px-5 py-3 text-xs font-mono text-slate-400 hover:text-slate-200">Modo manual (fallback enquanto a API estiver offline)</summary>
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 p-5">
+            <!-- Simulador de Level, Dias e Horas (7 colunas) -->
+            <div class="xl:col-span-7 bg-lab-panel border border-violet-500/35 rounded-2xl p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-lab-border pb-3">
+                <div>
+                  <span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-400/30">EXP HOJE • Simulador</span>
+                  <h2 class="text-lg font-bold text-white mt-1.5">Simulação de XP para Level &amp; Tempo</h2>
+                </div>
+                <span id="sim-base-char-summary" class="text-xs font-mono text-violet-300">Lv. 1 (0.0%) → Alvo Lv. 2</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="sim-xp-per-level-input" class="block text-xs text-slate-400 mb-1">XP Necessário por Level</label>
+                  <input
+                    id="sim-xp-per-level-input"
+                    type="number"
+                    min="1"
+                    step="1000000"
+                    class="w-full bg-lab-card border border-lab-border rounded-xl px-3 py-2 text-xs font-mono text-amber-300 focus:outline-none focus:border-violet-400 tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label for="sim-target-level-input" class="block text-xs text-slate-400 mb-1">Level Alvo</label>
+                  <input
+                    id="sim-target-level-input"
+                    type="number"
+                    min="1"
+                    max="300"
+                    step="1"
+                    class="w-full bg-lab-card border border-lab-border rounded-xl px-3 py-2 text-xs font-mono text-violet-300 focus:outline-none focus:border-violet-400 tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label for="sim-hours-per-day" class="block text-xs text-slate-400 mb-1">Horas de Farm / Dia</label>
+                  <input
+                    id="sim-hours-per-day"
+                    type="number"
+                    min="0.5"
+                    max="24"
+                    step="0.5"
+                    class="w-full bg-lab-card border border-lab-border rounded-xl px-3 py-2 text-xs font-mono text-emerald-300 focus:outline-none focus:border-violet-400 tabular-nums"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="sim-daily-xp-source" class="block text-xs text-slate-400 mb-1">Base de XP Diário</label>
+                  <select
+                    id="sim-daily-xp-source"
+                    class="w-full bg-lab-card border border-lab-border rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-violet-400"
+                  >
+                    <option value="selected-day">XP do Dia Selecionado</option>
+                    <option value="daily-avg">Média Diária Registrada</option>
+                    <option value="custom">XP Diário Customizado</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="sim-custom-daily-xp" class="block text-xs text-slate-400 mb-1">XP Diário Customizado</label>
+                  <input
+                    id="sim-custom-daily-xp"
+                    type="number"
+                    min="0"
+                    step="1000000"
+                    class="w-full bg-lab-card border border-lab-border rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-violet-400 tabular-nums"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+                <div class="bg-lab-card border border-lab-border rounded-xl p-3.5 space-y-1">
+                  <span class="text-[11px] font-mono uppercase text-amber-300 block">XP p/ Próximo Level</span>
+                  <div id="sim-xp-next-level" class="text-sm font-bold font-mono text-white tabular-nums">0 XP</div>
+                  <div id="sim-xp-next-level-compact" class="text-xs font-mono text-amber-300 tabular-nums">0 XP</div>
+                </div>
+
+                <div class="bg-lab-card border border-lab-border rounded-xl p-3.5 space-y-1">
+                  <span class="text-[11px] font-mono uppercase text-violet-300 block">XP Total p/ Level Alvo</span>
+                  <div id="sim-xp-to-target" class="text-sm font-bold font-mono text-white tabular-nums">0 XP</div>
+                  <div id="sim-xp-to-target-compact" class="text-xs font-mono text-violet-300 tabular-nums">0 XP</div>
+                </div>
+
+                <div class="bg-lab-card border border-emerald-500/30 rounded-xl p-3.5 space-y-1">
+                  <span class="text-[11px] font-mono uppercase text-emerald-300 block">Dias Estimados</span>
+                  <div id="sim-days-needed" class="text-lg font-bold font-mono text-emerald-400 tabular-nums">—</div>
+                  <div id="sim-pace-used-label" class="text-xs font-mono text-slate-400 tabular-nums">Dia: 0 XP/dia</div>
+                </div>
+
+                <div class="bg-lab-card border border-sky-500/30 rounded-xl p-3.5 space-y-1">
+                  <span class="text-[11px] font-mono uppercase text-sky-300 block">Horas Estimadas</span>
+                  <div id="sim-hours-needed" class="text-lg font-bold font-mono text-sky-300 tabular-nums">—</div>
+                  <div id="sim-xp-per-hour-label" class="text-xs font-mono text-slate-400 tabular-nums">0 XP/hora</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Registro de XP do Dia X (5 colunas) -->
+            <div class="xl:col-span-5 bg-lab-panel border border-violet-500/35 rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-lab-border pb-3">
+                <div>
+                  <span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-400/30">Registro Diário</span>
+                  <h2 class="text-lg font-bold text-white mt-1.5">XP Feito no Dia X</h2>
+                </div>
+                <div class="text-right font-mono">
+                  <div class="text-[10px] text-slate-400 uppercase">Total Acumulado</div>
+                  <div id="xp-total-accumulated" class="text-sm font-bold text-emerald-300 tabular-nums">0 XP</div>
+                </div>
+              </div>
+
+              <form id="form-xp-log" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="xp-date-input" class="block text-xs text-slate-400 mb-1">Dia X (Data)</label>
+                    <input
+                      id="xp-date-input"
+                      type="date"
+                      class="w-full bg-lab-card border border-lab-border rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-violet-400"
+                    />
+                  </div>
+                  <div>
+                    <label for="xp-direct-gain-input" class="block text-xs text-slate-400 mb-1">XP Ganho Direto</label>
+                    <input
+                      id="xp-direct-gain-input"
+                      type="number"
+                      min="0"
+                      step="1"
+                      placeholder="Ex: 500000000000"
+                      class="w-full bg-lab-card border border-lab-border rounded-xl px-3 py-2 text-xs font-mono text-emerald-300 focus:outline-none focus:border-violet-400 tabular-nums"
+                    />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="xp-start-input" class="block text-xs text-slate-400 mb-1">EXP Inicial (opcional)</label>
+                    <input
+                      id="xp-start-input"
+                      type="number"
+                      min="0"
+                      step="1"
+                      placeholder="0"
+                      class="w-full bg-lab-card border border-lab-border rounded-xl px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-violet-400 tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label for="xp-end-input" class="block text-xs text-slate-400 mb-1">EXP Final (opcional)</label>
+                    <input
+                      id="xp-end-input"
+                      type="number"
+                      min="0"
+                      step="1"
+                      placeholder="0"
+                      class="w-full bg-lab-card border border-lab-border rounded-xl px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-violet-400 tabular-nums"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="xp-note-input" class="block text-xs text-slate-400 mb-1">Observação / Mapa</label>
+                  <input
+                    id="xp-note-input"
+                    type="text"
+                    placeholder="Ex: Daily + 2h Odium"
+                    class="w-full bg-lab-card border border-lab-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-violet-400"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  class="w-full px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-violet-500 hover:bg-violet-400 text-slate-950 transition cursor-pointer"
+                >
+                  + Salvar XP do Dia
+                </button>
+              </form>
+
+              <div class="bg-lab-card/70 border border-lab-border rounded-xl p-3.5 flex items-center justify-between text-xs font-mono">
+                <span class="text-slate-400">XP no Dia Selecionado:</span>
+                <span id="xp-selected-day-val" class="text-sm font-bold text-violet-300 tabular-nums">0 XP</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gráfico de Barras por Dia + Tabela de Histórico de XP -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 bg-lab-panel border border-lab-border rounded-2xl p-5 space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200 border-b border-lab-border pb-2">XP por Dia</h3>
+              <div id="xp-chart-bars" class="space-y-3 max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="lg:col-span-7 bg-lab-panel border border-lab-border rounded-2xl p-5 space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200 border-b border-lab-border pb-2">Histórico de XP</h3>
+              <div class="overflow-x-auto border border-lab-border rounded-xl max-h-64 overflow-y-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-lab-card border-b border-lab-border text-[10px] font-mono uppercase text-slate-400 sticky top-0">
+                      <th class="py-2.5 px-3">Data</th>
+                      <th class="py-2.5 px-3">Nota</th>
+                      <th class="py-2.5 px-3 text-right">XP Ganho</th>
+                      <th class="py-2.5 px-3 text-center w-10"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="xp-history-body" class="divide-y divide-lab-border/60 text-xs"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          </details>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ABA 3: DROPS & BOSSES — FT MARKETPLACE + POOLS DE BOSSES  -->
+        <!-- ========================================================= -->
+        <section id="tab-panel-drops-bosses" role="tabpanel" aria-labelledby="tab-btn-drops-bosses" class="hidden space-y-6">
+          <div hidden class="bg-lab-panel border border-emerald-500/35 rounded-2xl p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-lab-border pb-3">
+              <div>
+                <span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">DROPS &amp; BOSSES • FT Marketplace</span>
+                <h2 class="text-lg font-bold text-white mt-1.5">Itens Fungíveis (FT Drops)</h2>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  id="btn-open-add-item"
+                  type="button"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/35 transition cursor-pointer"
+                >
+                  + Adicionar Item
+                </button>
+                <button
+                  id="btn-clear-drop-qtys"
+                  type="button"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-lab-card hover:bg-lab-hover text-slate-300 border border-lab-border transition cursor-pointer"
+                >
+                  Zerar Quantidades
+                </button>
+              </div>
+            </div>
+
+            <div id="add-item-card" class="hidden bg-lab-card border border-lab-border rounded-xl p-4">
+              <form id="form-add-item" class="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+                <div class="sm:col-span-2">
+                  <label for="new-item-name" class="block text-xs text-slate-400 mb-1">Nome do Item</label>
+                  <input
+                    id="new-item-name"
+                    type="text"
+                    required
+                    placeholder="Ex: Arachno Coin"
+                    class="w-full bg-lab-panel border border-lab-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400"
+                  />
+                </div>
+                <div>
+                  <label for="new-item-tag" class="block text-xs text-slate-400 mb-1">Tag</label>
+                  <input
+                    id="new-item-tag"
+                    type="text"
+                    placeholder="Coin"
+                    class="w-full bg-lab-panel border border-lab-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400"
+                  />
+                </div>
+                <div>
+                  <label for="new-item-price" class="block text-xs text-slate-400 mb-1">Preço Unit. (NESO)</label>
+                  <input
+                    id="new-item-price"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value="0"
+                    class="w-full bg-lab-panel border border-lab-border rounded-xl px-3 py-2 text-xs font-mono text-amber-200 focus:outline-none focus:border-emerald-400 tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label for="new-item-qty" class="block text-xs text-slate-400 mb-1">Qtd</label>
+                  <input
+                    id="new-item-qty"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value="0"
+                    class="w-full bg-lab-panel border border-lab-border rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-emerald-400 tabular-nums"
+                  />
+                </div>
+                <div class="sm:col-span-5 flex items-center justify-end gap-2">
+                  <button
+                    id="btn-close-add-item"
+                    type="button"
+                    class="px-3 py-1.5 rounded-xl text-xs text-slate-400 hover:text-white cursor-pointer"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    class="px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer"
+                  >
+                    Salvar Item
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="overflow-x-auto border border-lab-border rounded-xl">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-lab-card border-b border-lab-border text-[10px] font-mono uppercase text-slate-400">
+                    <th class="py-3 px-4">Item</th>
+                    <th class="py-3 px-4 text-right">Unit. (NESO)</th>
+                    <th class="py-3 px-4 text-center">Quantidade</th>
+                    <th class="py-3 px-4 text-right">Total NESO</th>
+                    <th class="py-3 px-4 text-right">Total NXPC</th>
+                    <th class="py-3 px-4 text-right">Total USD</th>
+                    <th class="py-3 px-4">Share</th>
+                    <th class="py-3 px-3 text-center w-10"></th>
+                  </tr>
+                </thead>
+                <tbody id="drops-table-body" class="divide-y divide-lab-border/60 text-xs sm:text-sm"></tbody>
+                <tfoot>
+                  <tr class="bg-lab-card/90 border-t border-lab-border font-mono text-xs sm:text-sm font-bold">
+                    <td colspan="2" class="py-3 px-4 text-slate-300">Total FT Drops</td>
+                    <td id="drops-footer-qty" class="py-3 px-4 text-center text-white tabular-nums">0</td>
+                    <td id="drops-footer-neso" class="py-3 px-4 text-right text-amber-300 tabular-nums">0</td>
+                    <td id="drops-footer-nxpc" class="py-3 px-4 text-right text-violet-300 tabular-nums">0.0000</td>
+                    <td id="drops-footer-usd" class="py-3 px-4 text-right text-emerald-400 tabular-nums">$0.00</td>
+                    <td colspan="2"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <div class="bg-lab-card/60 border border-lab-border rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between text-xs font-mono">
+                <span class="text-slate-300 font-bold uppercase">Distribuição por Item</span>
+                <span id="drops-chart-total-label" class="text-emerald-300 tabular-nums">Total Drops: $0.00 (0 NESO)</span>
+              </div>
+              <div id="drops-distribution-bars" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <!-- Bosses & Pools NESO -->
+          <div class="bg-lab-panel border border-emerald-500/35 rounded-2xl p-5 space-y-5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-lab-border pb-3">
+              <div>
+                <span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/30">Bosses &amp; Pools NESO</span>
+                <h2 class="text-lg font-bold text-white mt-1.5">Recompensas por Pool &amp; Bosses</h2>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input
+                  id="boss-search-input"
+                  type="text"
+                  placeholder="Buscar boss ou pool..."
+                  class="bg-lab-card border border-lab-border rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-400"
+                />
+                <button
+                  id="btn-clear-boss-clears" hidden style="display:none"
+                  type="button"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-lab-card hover:bg-lab-hover text-slate-300 border border-lab-border transition cursor-pointer"
+                >
+                  Zerar Clears
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-lab-card/70 border border-emerald-500/25 rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div><span class="text-[11px] font-mono uppercase text-emerald-300">Ciclo semanal dos bosses</span><h3 class="text-base font-bold text-white mt-1">NESO obtido com bosses semanais</h3></div>
+                <span id="boss-week-range" class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-lab-panel border border-lab-border text-slate-300">Quarta 21h → Quarta 21h</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-lab-panel border border-lab-border rounded-xl p-3"><span class="text-[10px] uppercase font-mono text-emerald-300">Semana atual</span><div id="boss-week-neso" class="text-lg font-bold font-mono text-white tabular-nums">0 NESO</div></div>
+                <div class="bg-lab-panel border border-lab-border rounded-xl p-3"><span class="text-[10px] uppercase font-mono text-sky-300">NXPC</span><div id="boss-week-nxpc" class="text-lg font-bold font-mono text-sky-300 tabular-nums">0.0000</div></div>
+                <div class="bg-lab-panel border border-lab-border rounded-xl p-3"><span class="text-[10px] uppercase font-mono text-emerald-300">USD estimado</span><div id="boss-week-usd" class="text-lg font-bold font-mono text-emerald-300 tabular-nums">$0.00</div></div>
+                <div class="bg-lab-panel border border-lab-border rounded-xl p-3"><span class="text-[10px] uppercase font-mono text-amber-300">BRL estimado</span><div id="boss-week-brl" class="text-lg font-bold font-mono text-amber-300 tabular-nums">R$ 0,00</div></div>
+              </div>
+              <div class="text-[11px] font-mono text-slate-400">Histórico de semanas fechadas</div>
+              <div id="boss-week-history" class="space-y-2 text-xs font-mono text-slate-300"><span class="text-slate-500">Nenhuma semana fechada ainda.</span></div>
+            </div>
+
+            <!-- Filtros de Pool -->
+            <div id="pool-filter-buttons" class="flex flex-wrap items-center gap-2"></div>
+
+            <!-- Subtotais por Pool -->
+            <div id="pool-subtotals-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+
+            <!-- Tabela de Bosses -->
+            <div class="overflow-x-auto border border-lab-border rounded-xl">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-lab-card border-b border-lab-border text-[10px] font-mono uppercase text-slate-400">
+                    <th class="py-3 px-4">Boss</th>
+                    <th class="py-3 px-4">Pool</th>
+                    
+                    
+                    <th class="py-3 px-4 text-right">Total NESO</th>
+                    <th class="py-3 px-4 text-right">Total USD</th>
+                  </tr>
+                </thead>
+                <tbody id="bosses-table-body" class="divide-y divide-lab-border/60 text-xs sm:text-sm"></tbody>
+                <tfoot>
+                  <tr class="bg-lab-card/90 border-t border-lab-border font-mono text-xs sm:text-sm font-bold">
+                    <td colspan="3" class="py-3 px-4 text-slate-300">Total Bosses &amp; History</td>
+                    <td id="bosses-footer-clears" class="py-3 px-4 text-center text-white tabular-nums">0</td>
+                    <td id="bosses-footer-neso" class="py-3 px-4 text-right text-amber-300 tabular-nums">0</td>
+                    <td id="bosses-footer-usd" class="py-3 px-4 text-right text-emerald-400 tabular-nums">$0.00</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ABA 4: API & DATA — CONFIGURAÇÃO E DIAGNÓSTICO          -->
+        <!-- ========================================================= -->
+        <section id="tab-panel-api" role="tabpanel" aria-labelledby="tab-btn-api" class="hidden space-y-6">
+          <!-- Sincronização com a API: clique e acompanhe o resultado -->
+          <div class="bg-lab-panel border border-sky-500/45 rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/30">Sincronização</span>
+                <h2 class="text-lg font-bold text-white mt-1.5">Resultado da API</h2>
+                <p id="sync-reset-label" class="text-xs font-mono text-slate-400 mt-1">—</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer"><input id="sync-wait-weekly" type="checkbox" class="accent-sky-400" /> Aguardar bosses semanais (até 15 min)</label>
+                <button id="btn-sync-cancel" type="button" hidden class="px-3 py-2 rounded-xl text-xs font-semibold bg-lab-card hover:bg-lab-hover text-slate-300 border border-lab-border cursor-pointer">Cancelar espera</button>
+                <button id="btn-sync-now" type="button" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer">Sincronizar com a API</button>
+              </div>
+            </div>
+            <div id="sync-status" class="text-sm font-mono text-amber-300">Nenhuma sincronização ainda.</div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="bg-lab-card border border-lab-border rounded-xl p-3.5"><span class="text-[10px] font-mono uppercase text-slate-500 block">Personagens</span><div id="sync-chars" class="text-lg font-bold font-mono text-white mt-0.5">0</div></div>
+              <div class="bg-lab-card border border-lab-border rounded-xl p-3.5"><span class="text-[10px] font-mono uppercase text-emerald-300 block">Bosses diários</span><div id="sync-daily" class="text-lg font-bold font-mono text-white mt-0.5">0</div><div id="sync-daily-neso" class="text-[11px] font-mono text-slate-400">0 NESO</div></div>
+              <div class="bg-lab-card border border-lab-border rounded-xl p-3.5"><span class="text-[10px] font-mono uppercase text-amber-300 block">Bosses semanais</span><div id="sync-weekly" class="text-lg font-bold font-mono text-white mt-0.5">0</div><div id="sync-weekly-neso" class="text-[11px] font-mono text-slate-400">0 NESO</div></div>
+              <div class="bg-lab-card border border-lab-border rounded-xl p-3.5"><span class="text-[10px] font-mono uppercase text-sky-300 block">Última sincronização</span><div id="sync-last" class="text-sm font-bold font-mono text-white mt-1.5">—</div></div>
+            </div>
+            <div id="sync-boss-list" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Coluna Esquerda: Config & Console (7 cols) -->
+            <div class="lg:col-span-7 bg-lab-panel border border-sky-500/35 rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-lab-border pb-3">
+                <div>
+                  <span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/30">API &amp; DATA • Diagnóstico</span>
+                  <h2 class="text-lg font-bold text-white mt-1.5">Integração &amp; Fallback</h2>
+                </div>
+                <span id="api-sync-mode-badge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-lab-card border border-lab-border text-amber-300">
+                  Modo: Offline / Manual
+                </span>
+              </div>
+
+              <form id="form-api-config" class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label for="api-base-url-input" class="block text-xs text-slate-400 mb-1">Base URL da API</label>
+                    <input
+                      id="api-base-url-input"
+                      type="text"
+                      class="w-full bg-lab-card border border-lab-border rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400"
+                    />
+                  </div>
+                  <div>
+                    <label for="api-sync-mode-select" class="block text-xs text-slate-400 mb-1">Modo de Sincronização</label>
+                    <select
+                      id="api-sync-mode-select"
+                      class="w-full bg-lab-card border border-lab-border rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-400"
+                    >
+                      <option value="offline-manual">Offline / Manual (Seguro)</option>
+                      <option value="auto-when-ready">Auto-Sync ao Abrir</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label for="diag-api-key" class="block text-xs text-slate-400 mb-1">API Key / Token (opcional)</label>
+                    <input
+                      id="diag-api-key"
+                      type="password"
+                      autocomplete="off"
+                      spellcheck="false"
+                      placeholder="Cole sua API Key aqui"
+                      class="w-full bg-lab-card border border-lab-border rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400"
+                    />
+                    <p class="mt-1.5 text-[10px] leading-relaxed text-slate-500">A chave é informada manualmente e fica somente na memória enquanto o aplicativo estiver aberto. Ao fechar ou recarregar, será necessário digitá-la novamente.</p>
+                  </div>
+                  <div>
+                    <label for="diag-wallet" class="block text-xs text-slate-400 mb-1">Wallet Address</label>
+                    <input
+                      id="diag-wallet"
+                      type="text"
+                      class="w-full bg-lab-card border border-lab-border rounded-xl px-3 py-2 text-xs font-mono text-emerald-300 focus:outline-none focus:border-sky-400"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="diag-char-id" class="block text-xs text-slate-400 mb-1">Character ID (Navigator)</label>
+                  <input
+                    id="diag-char-id"
+                    type="text"
+                    placeholder=""
+                    class="w-full bg-lab-card border border-lab-border rounded-xl px-3 py-2 text-xs font-mono text-amber-300 focus:outline-none focus:border-sky-400"
+                  />
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    type="submit"
+                    class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer"
+                  >
+                    Salvar Configuração
+                  </button>
+                  <button
+                    id="btn-diag-coingecko"
+                    type="button"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/35 transition cursor-pointer"
+                  >
+                    Testar CoinGecko (NXPC)
+                  </button>
+                  <button
+                    id="btn-diag-msu-api"
+                    type="button"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/35 transition cursor-pointer"
+                  >
+                    Testar Endpoint MSU
+                  </button>
+                  <button
+                    id="btn-msu-sync" hidden style="display:none"
+                    type="button"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/40 transition cursor-pointer"
+                    title="Busca personagem, NESO e rifas e preenche o projeto. Se a API estiver fora do ar, nada é alterado."
+                  >
+                    Sincronizar MSU
+                  </button>
+                  <button
+                    id="btn-diag-simulate-fallback"
+                    type="button"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-lab-card hover:bg-lab-hover text-slate-200 border border-lab-border transition cursor-pointer"
+                  >
+                    Simular Payload Futuro
+                  </button>
+                </div>
+              </form>
+
+              <!-- Console de Diagnóstico -->
+              <div class="bg-[#06080c] border border-lab-border rounded-xl p-3.5">
+                <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-2">
+                  <span>LOG DE STATUS / DIAGNÓSTICO</span>
+                  <span id="diag-status-code" class="text-amber-300">BLOQUEADO / MANUAL</span>
+                </div>
+                <pre id="diag-output" class="text-xs font-mono text-slate-300 whitespace-pre-wrap break-all max-h-56 overflow-y-auto">Carteira configurada: 
+Acesso direto aos dados do MSU em modo manual/fallback. Nenhuma chamada externa quebrou a interface.</pre>
+              </div>
+            </div>
+
+            <!-- Coluna Direita: Schema Esperado (5 cols) -->
+            <div class="lg:col-span-5 bg-lab-panel border border-sky-500/25 rounded-2xl p-5 space-y-4">
+              <div>
+                <span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-400/30">Schema &amp; Mapeamento</span>
+                <h3 class="text-lg font-bold text-white mt-1.5">Campos Esperados na Integração</h3>
+                <p class="text-xs text-slate-400 mt-1">
+                  Estrutura pronta para receber dados da carteira e do personagem quando a API/proxy for liberada:
+                </p>
+              </div>
+
+              <div class="bg-[#06080c] border border-lab-border rounded-xl p-3.5 text-[11px] font-mono text-sky-200/90 overflow-x-auto">
+<pre>{
+  "wallet": "(informado pelo usuário)",
+  "characterId": "(informado pelo usuário)",
+  "character": {
+    "name": "string",
+    "job": "string",
+    "level": 1,
+    "combatPower": 0,
+    "expPercent": 0
+  },
+  "dailyExp": [{ "date": "YYYY-MM-DD", "xpGained": 0 }],
+  "rewards": {
+    "luckyNeso": 0,
+    "powerCrystalNeso": 0,
+    "accountNeso": 0
+  }
+}</pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="border-t border-lab-border bg-[#080b10]/90 py-4 px-4 sm:px-6 text-xs text-slate-500">
+    <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>MSU Personal Lab • Paridade 100.000 NESO = 1 NXPC • Ciclo de bosses: quarta-feira às 21h</span>
+      <span class="font-mono">Dados salvos automaticamente no navegador</span>
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "msu_personal_lab_v4";
+    const NESO_PER_NXPC = 100000; // Taxa fixa oficial: 100.000 NESO = 1 NXPC
+    const DEFAULT_WALLET_ADDRESS = "";
+    const DEFAULT_CHARACTER_ID = "";
+
+    // Estilos exclusivos de cor por aba na barra lateral
+    const TAB_STYLES = {
+      rewards: {
+        active: "side-tab-btn tab-btn w-full px-4 py-3 rounded-xl text-left text-sm font-bold transition flex items-center justify-between cursor-pointer bg-amber-500/20 text-amber-200 border border-amber-400 shadow-[0_0_20px_-6px_rgba(251,191,36,0.45)] translate-x-1",
+        idle: "side-tab-btn tab-btn w-full px-4 py-3 rounded-xl text-left text-sm font-bold transition flex items-center justify-between cursor-pointer bg-amber-500/10 hover:bg-amber-500/20 text-amber-200/85 hover:text-amber-100 border border-amber-500/30 hover:border-amber-400/60"
+      },
+      "neso-today": {
+        active: "side-tab-btn tab-btn w-full px-4 py-3 rounded-xl text-left text-sm font-bold transition flex items-center justify-between cursor-pointer bg-amber-500/20 text-amber-200 border border-amber-400 shadow-[0_0_20px_-6px_rgba(251,191,36,0.45)] translate-x-1",
+        idle: "side-tab-btn tab-btn w-full px-4 py-3 rounded-xl text-left text-sm font-bold transition flex items-center justify-between cursor-pointer bg-amber-500/10 hover:bg-amber-500/20 text-amber-200/85 hover:text-amber-100 border border-amber-500/30 hover:border-amber-400/60"
+      },
+      exp: {
+        active: "side-tab-btn tab-btn w-full px-4 py-3 rounded-xl text-left text-sm font-bold transition flex items-center justify-between cursor-pointer bg-violet-500/20 text-violet-200 border border-violet-400 shadow-[0_0_20px_-6px_rgba(167,139,250,0.45)] translate-x-1",
+        idle: "side-tab-btn tab-btn w-full px-4 py-3 rounded-xl text-left text-sm font-bold transition flex items-center justify-between cursor-pointer bg-violet-500/10 hover:bg-violet-500/20 text-violet-200/85 hover:text-violet-100 border border-violet-500/30 hover:border-violet-400/60"
+      },
+      "drops-bosses": {
+        active: "side-tab-btn tab-btn w-full px-4 py-3 rounded-xl text-left text-sm font-bold transition flex items-center justify-between cursor-pointer bg-emerald-500/20 text-emerald-200 border border-emerald-400 shadow-[0_0_20px_-6px_rgba(52,211,153,0.45)] translate-x-1",
+        idle: "side-tab-btn tab-btn w-full px-4 py-3 rounded-xl text-left text-sm font-bold transition flex items-center justify-between cursor-pointer bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-200/85 hover:text-emerald-100 border border-emerald-500/30 hover:border-emerald-400/60"
+      },
+      api: {
+        active: "side-tab-btn tab-btn w-full px-4 py-3 rounded-xl text-left text-sm font-bold transition flex items-center justify-between cursor-pointer bg-sky-500/20 text-sky-200 border border-sky-400 shadow-[0_0_20px_-6px_rgba(56,189,248,0.45)] translate-x-1",
+        idle: "side-tab-btn tab-btn w-full px-4 py-3 rounded-xl text-left text-sm font-bold transition flex items-center justify-between cursor-pointer bg-sky-500/10 hover:bg-sky-500/20 text-sky-200/85 hover:text-sky-100 border border-sky-500/30 hover:border-sky-400/60"
+      }
+    };
+
+    // 8 Itens FT solicitados com valores de referência em NESO
+    const DEFAULT_FT_ITEMS = [
+      { id: "phantasma-coin", name: "Phantasma Coin", tag: "Coin", unitNeso: 267000, qty: 0 },
+      { id: "blue-florin", name: "Blue Florin", tag: "Florin", unitNeso: 348, qty: 0 },
+      { id: "red-florin", name: "Red Florin", tag: "Florin", unitNeso: 2700, qty: 0 },
+      { id: "sealed-nodestone", name: "Sealed Nodestone", tag: "V Matrix", unitNeso: 13800, qty: 0 },
+      { id: "gold-florin", name: "Gold Florin", tag: "Florin", unitNeso: 920, qty: 0 },
+      { id: "stigma-coin", name: "Stigma Coin", tag: "Boss Coin", unitNeso: 8300, qty: 0 },
+      { id: "absolab-coin", name: "AbsoLab Coin", tag: "Boss Coin", unitNeso: 8290, qty: 0 },
+      { id: "purified-chaos-yggdrasil-energy", name: "Purified Chaos Yggdrasil Energy", tag: "Material", unitNeso: 35900, qty: 0 }
+    ];
+
+    // Categorias de Pool de Bosses no MapleStory N
+    const POOL_CATEGORIES = [
+      { id: "daily", label: "Pool Diária", badgeClass: "bg-sky-500/15 text-sky-300 border-sky-400/30", barColor: "bg-sky-400" },
+      { id: "weekly-t1", label: "Pool Semanal Tier 1", badgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-400/30", barColor: "bg-emerald-400" },
+      { id: "weekly-t2", label: "Pool Semanal Tier 2", badgeClass: "bg-amber-500/15 text-amber-300 border-amber-400/30", barColor: "bg-amber-400" },
+      { id: "weekly-t3", label: "Pool Semanal Tier 3", badgeClass: "bg-violet-500/15 text-violet-300 border-violet-400/30", barColor: "bg-violet-400" },
+      { id: "weekly-t4", label: "Pool Semanal Tier 4 / End-Game", badgeClass: "bg-rose-500/15 text-rose-300 border-rose-400/30", barColor: "bg-rose-400" }
+    ];
+
+    // Bosses separados por Pool
+    // Lista de bosses conforme a página oficial NESO DROPS do MapleStory N.
+    // baseNeso = 0 até a API (ou você) informar o valor; o ciclo (Diário/Semanal) é editável na tabela.
+    const DEFAULT_BOSSES = [
+      { id: "balrog", name: "Balrog", poolId: "daily", baseNeso: 0, clears: 0 },
+      { id: "zakum-easy", name: "Zakum (Easy)", poolId: "daily", baseNeso: 0, clears: 0 },
+      { id: "zakum-normal", name: "Zakum (Normal)", poolId: "daily", baseNeso: 0, clears: 0 },
+      { id: "zakum-chaos", name: "Zakum (Chaos)", poolId: "weekly", baseNeso: 0, clears: 0 },
+      { id: "papulatus-easy", name: "Papulatus (Easy)", poolId: "daily", baseNeso: 0, clears: 0 },
+      { id: "papulatus-normal", name: "Papulatus (Normal)", poolId: "daily", baseNeso: 0, clears: 0 },
+      { id: "papulatus-chaos", name: "Papulatus (Chaos)", poolId: "weekly", baseNeso: 0, clears: 0 },
+      { id: "magnus-easy", name: "Magnus (Easy)", poolId: "daily", baseNeso: 0, clears: 0 },
+      { id: "magnus-normal", name: "Magnus (Normal)", poolId: "daily", baseNeso: 0, clears: 0 },
+      { id: "magnus-hard", name: "Magnus (Hard)", poolId: "weekly", baseNeso: 0, clears: 0 },
+      { id: "hilla-normal", name: "Hilla (Normal)", poolId: "daily", baseNeso: 0, clears: 0 },
+      { id: "hilla-hard", name: "Hilla (Hard)", poolId: "weekly", baseNeso: 0, clears: 0 },
+      { id: "horntail-easy", name: "Horntail (Easy)", poolId: "daily", baseNeso: 0, clears: 0 },
+      { id: "horntail-normal", name: "Horntail (Normal)", poolId: "daily", baseNeso: 0, clears: 0 },
+      { id: "horntail-chaos", name: "Horntail (Chaos)", poolId: "weekly", baseNeso: 0, clears: 0 },
+      { id: "pierre-normal", name: "Pierre (Normal)", poolId: "daily", baseNeso: 0, clears: 0 },
+      { id: "pierre-chaos", name: "Pierre (Chaos)", poolId: "weekly", baseNeso: 0, clears: 0 },
+      { id: "von-bon-normal", name: "Von Bon (Normal)", poolId: "daily", baseNeso: 0, clears: 0 },
+      { id: "von-bon-chaos", name: "Von Bon (Chaos)", poolId: "weekly", baseNeso: 0, clears: 0 },
+      { id: "crimson-queen-normal", name: "Crimson Queen (Normal)", poolId: "daily", baseNeso: 0, clears: 0 },
+      { id: "crimson-queen-chaos", name: "Crimson Queen (Chaos)", poolId: "weekly", baseNeso: 0, clears: 0 },
+      { id: "vellum-normal", name: "Vellum (Normal)", poolId: "daily", baseNeso: 0, clears: 0 },
+      { id: "vellum-chaos", name: "Vellum (Chaos)", poolId: "weekly", baseNeso: 0, clears: 0 },
+      { id: "von-leon-easy", name: "Von Leon (Easy)", poolId: "daily", baseNeso: 0, clears: 0 },
+      { id: "von-leon-normal", name: "Von Leon (Normal)", poolId: "daily", baseNeso: 0, clears: 0 },
+      { id: "von-leon-hard", name: "Von Leon (Hard)", poolId: "weekly", baseNeso: 0, clears: 0 },
+      { id: "arkarium-easy", name: "Arkarium (Easy)", poolId: "daily", baseNeso: 0, clears: 0 },
+      { id: "arkarium-normal", name: "Arkarium (Normal)", poolId: "daily", baseNeso: 0, clears: 0 },
+      { id: "omni-cln-normal", name: "OMNI-CLN (Normal)", poolId: "daily", baseNeso: 0, clears: 0 },
+      { id: "pink-bean-normal", name: "Pink Bean (Normal)", poolId: "daily", baseNeso: 0, clears: 0 },
+      { id: "pink-bean-chaos", name: "Pink Bean (Chaos)", poolId: "weekly", baseNeso: 0, clears: 0 },
+      { id: "cygnus-easy", name: "Cygnus (Easy)", poolId: "weekly", baseNeso: 0, clears: 0 },
+      { id: "cygnus-normal", name: "Cygnus (Normal)", poolId: "weekly", baseNeso: 0, clears: 0 },
+      { id: "lotus-normal", name: "Lotus (Normal)", poolId: "weekly", baseNeso: 0, clears: 0 },
+      { id: "lotus-hard", name: "Lotus (Hard)", poolId: "weekly", baseNeso: 0, clears: 0 },
+      { id: "damien-normal", name: "Damien (Normal)", poolId: "weekly", baseNeso: 0, clears: 0 },
+      { id: "damien-hard", name: "Damien (Hard)", poolId: "weekly", baseNeso: 0, clears: 0 },
+      { id: "guardian-angel-slime-normal", name: "Guardian Angel Slime (Normal)", poolId: "weekly", baseNeso: 0, clears: 0 },
+      { id: "lucid-easy", name: "Lucid (Easy)", poolId: "weekly", baseNeso: 0, clears: 0 },
+      { id: "lucid-normal", name: "Lucid (Normal)", poolId: "weekly", baseNeso: 0, clears: 0 },
+      { id: "lucid-hard", name: "Lucid (Hard)", poolId: "weekly", baseNeso: 0, clears: 0 }
+    ];
+
+    function getTodayIso() {
+      const now = new Date();
+      const tzOffset = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - tzOffset).toISOString().slice(0, 10);
+    }
+
+    function createDefaultState() {
+      const today = getTodayIso();
+      return {
+        nxpcUsd: 0.1288,
+        usdBrl: 5.80,
+        activeTab: "rewards",
+        poolFilter: "all",
+        bossSearch: "",
+        fieldCycle: {
+          weekStartDate: today,
+          logs: [],
+          closedWeeks: []
+        },
+        character: {
+          name: "Meu Personagem",
+          job: "",
+          level: 1,
+          combatPower: 0,
+          expPercent: 0,
+          selectedExpDate: today,
+          xpLogs: []
+        },
+        expSimulation: {
+          xpPerLevel: 2400000000000,
+          targetLevel: 2,
+          dailySource: "selected-day",
+          customDailyXp: 0,
+          hoursPerDay: 4
+        },
+        ftItems: DEFAULT_FT_ITEMS.map(item => ({ ...item })),
+        bosses: DEFAULT_BOSSES.map(boss => ({ ...boss })),
+        directHistory: { luckyNeso: 0, powerCrystalNeso: 0 },
+        apiConfig: {
+          baseUrl: "https://openapi.msu.io/v1rc1",
+          syncMode: "offline-manual",
+          apiKey: "",
+          walletAddress: DEFAULT_WALLET_ADDRESS,
+          characterId: DEFAULT_CHARACTER_ID,
+          lastStatus: "Offline / Manual",
+          lastStatusTone: "amber"
+        }
+      };
+    }
+
+    let state = loadState();
+    ensureCharacters();
+    ensureHistory();
+    if (state.bossListVersion !== 2) {            // troca a lista antiga pela lista do MSU
+      state.bosses = DEFAULT_BOSSES.map(b => ({ ...b }));
+      state.poolFilter = "total";
+      state.bossListVersion = 2;      // será gravado na próxima ação (saveState ainda não está pronto aqui)
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+
+        let migratedTab = parsed.activeTab || def.activeTab;
+        if (migratedTab === "account") migratedTab = "rewards";
+        if (migratedTab === "drops" || migratedTab === "bosses") migratedTab = "drops-bosses";
+
+        return {
+          ...def,
+          ...parsed,
+          activeTab: migratedTab,
+          fieldCycle: {
+            ...def.fieldCycle,
+            ...(parsed.fieldCycle || {}),
+            logs: Array.isArray(parsed.fieldCycle?.logs) ? parsed.fieldCycle.logs : [],
+            closedWeeks: Array.isArray(parsed.fieldCycle?.closedWeeks) ? parsed.fieldCycle.closedWeeks : []
+          },
+          character: {
+            ...def.character,
+            ...(parsed.character || {}),
+            xpLogs: Array.isArray(parsed.character?.xpLogs) ? parsed.character.xpLogs : []
+          },
+          expSimulation: {
+            ...def.expSimulation,
+            ...(parsed.expSimulation || {})
+          },
+          directHistory: {
+            ...def.directHistory,
+            ...(parsed.directHistory || {})
+          },
+          apiConfig: {
+            ...def.apiConfig,
+            ...(parsed.apiConfig || {}),
+            // Credenciais nunca são restauradas do localStorage.
+            apiKey: "",
+            walletAddress: parsed.apiConfig?.walletAddress || DEFAULT_WALLET_ADDRESS,
+            characterId: parsed.apiConfig?.characterId || DEFAULT_CHARACTER_ID
+          },
+          ftItems: Array.isArray(parsed.ftItems) && parsed.ftItems.length > 0
+            ? parsed.ftItems
+            : def.ftItems,
+          bosses: Array.isArray(parsed.bosses) && parsed.bosses.length > 0
+            ? parsed.bosses
+            : def.bosses
+        };
+      } catch (err) {
+        console.error("Erro ao carregar localStorage:", err);
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        const stateToPersist = {
+          ...state,
+          apiConfig: { ...state.apiConfig, apiKey: "" }
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToPersist));
+        flashSaveBadge();
+      } catch (err) {
+        console.error("Erro ao salvar no localStorage:", err);
+        showToast("Aviso: não foi possível salvar no localStorage.", "rose");
+      }
+    }
+
+    let saveTimeout = null;
+    function flashSaveBadge() {
+      const badges = [document.getElementById("save-badge"), document.getElementById("save-badge-desktop")];
+      badges.forEach(b => {
+        if (!b) return;
+        b.textContent = "Salvo ✓";
+        b.className = b.className.replace(/text-emerald-300/g, "text-sky-300");
+      });
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(() => {
+        badges.forEach(b => {
+          if (!b) return;
+          b.textContent = "localStorage ativo";
+          b.className = b.className.replace(/text-sky-300/g, "text-emerald-300");
+        });
+      }, 900);
+    }
+
+    /**
+     * =========================================================================
+     * FORMATAÇÃO & CÁLCULOS FINANCEIROS
+     * =========================================================================
+     */
+    function nesoToNxpc(neso) {
+      return (Number(neso) || 0) / NESO_PER_NXPC;
+    }
+
+    function nesoToUsd(neso) {
+      return nesoToNxpc(neso) * (Number(state.nxpcUsd) || 0);
+    }
+
+    // 5830000 -> "5.83M" | 4500 -> "4.5K" | aceita "4m", "4,5M", "500k" ao digitar
+    function formatMK(num) {
+      const n = Number(num) || 0, a = Math.abs(n);
+      const t = (x) => String(parseFloat(x.toFixed(2)));
+      if (a >= 1e6) return t(n / 1e6) + "M";
+      if (a >= 1e3) return t(n / 1e3) + "K";
+      return String(Math.round(n));
+    }
+    function parseMK(str) {
+      const m = String(str).trim().toLowerCase().replace(/\s/g, "").replace(/,/g, ".").match(/^(\d*\.?\d+)([mk]?)$/);
+      if (!m) return NaN;
+      return parseFloat(m[1]) * (m[2] === "m" ? 1e6 : m[2] === "k" ? 1e3 : 1);
+    }
+
+    function formatInt(num) {
+      return Math.round(Number(num) || 0).toLocaleString("pt-BR");
+    }
+
+    function formatCompactXp(num) {
+      const val = Math.max(0, Number(num) || 0);
+      if (val >= 1e15) return (val / 1e15).toFixed(2) + "Q XP";
+      if (val >= 1e12) return (val / 1e12).toFixed(2) + "T XP";
+      if (val >= 1e9) return (val / 1e9).toFixed(2) + "B XP";
+      if (val >= 1e6) return (val / 1e6).toFixed(2) + "M XP";
+      return formatInt(val) + " XP";
+    }
+
+    function formatDurationEstimate(daysFloat, hoursPerDay) {
+      if (!Number.isFinite(daysFloat) || daysFloat < 0) {
+        return { daysText: "Defina XP/dia", hoursText: "Defina XP/dia" };
+      }
+      if (daysFloat === 0) {
+        return { daysText: "0.0 dias", hoursText: "0.0h" };
+      }
+      const totalHours = daysFloat * (Number(hoursPerDay) || 1);
+      const daysText = daysFloat < 1
+        ? `${(daysFloat * 24).toFixed(1)}h do dia`
+        : `${daysFloat.toFixed(1)} dias`;
+      const hoursText = totalHours >= 1000
+        ? `${formatInt(totalHours)}h`
+        : `${totalHours.toFixed(1)}h`;
+      return { daysText, hoursText };
+    }
+
+    function formatNxpc(val) {
+      return (Number(val) || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 4,
+        maximumFractionDigits: 4
+      });
+    }
+
+    function formatUsd(val) {
+      const num = Number(val) || 0;
+      const decimals = num > 0 && num < 0.01 ? 6 : 2;
+      return "$" + num.toLocaleString("en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function formatBrl(val) {
+      return "R$ " + (Number(val) || 0).toLocaleString("pt-BR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function addDaysToIso(isoDate, days) {
+      const base = new Date(`${isoDate || getTodayIso()}T00:00:00`);
+      if (Number.isNaN(base.getTime())) return getTodayIso();
+      base.setDate(base.getDate() + days);
+      const tzOffset = base.getTimezoneOffset() * 60000;
+      return new Date(base.getTime() - tzOffset).toISOString().slice(0, 10);
+    }
+
+    function diffDaysIso(startIso, endIso) {
+      const a = new Date(`${startIso}T00:00:00`).getTime();
+      const b = new Date(`${endIso}T00:00:00`).getTime();
+      if (Number.isNaN(a) || Number.isNaN(b)) return 0;
+      return Math.floor((b - a) / 86400000);
+    }
+
+    function computeTotals() {
+      const dropsNeso = state.ftItems.reduce((acc, item) => {
+        return acc + ((Number(item.unitNeso) || 0) * (Number(item.qty) || 0));
+      }, 0);
+
+      const bossesClearsNeso = (state.bossRuns || []).reduce((acc, b) => acc + (Number(b.neso) || 0), 0);
+
+      const luckyNeso = 0;
+      const crystalNeso = 0;
+      const directHistoryNeso = 0;
+
+      const bossesNeso = bossesClearsNeso;
+
+      const fieldWeekNeso = (state.fieldCycle?.logs || []).reduce((acc, l) => {
+        return acc + (Number(l.neso) || 0);
+      }, 0);
+
+      const totalNeso = dropsNeso + bossesNeso + fieldWeekNeso;
+
+      const totalNxpc = nesoToNxpc(totalNeso);
+      const totalUsd = nesoToUsd(totalNeso);
+      const dropsUsd = nesoToUsd(dropsNeso);
+      const bossesUsd = nesoToUsd(bossesNeso);
+      const fieldWeekUsd = nesoToUsd(fieldWeekNeso);
+      const totalBrl = totalUsd * (Number(state.usdBrl) || 0);
+
+      return {
+        dropsNeso,
+        bossesClearsNeso,
+        luckyNeso,
+        crystalNeso,
+        directHistoryNeso,
+        bossesNeso,
+        fieldWeekNeso,
+        fieldWeekUsd,
+        totalNeso,
+        totalNxpc,
+        totalUsd,
+        dropsUsd,
+        bossesUsd,
+        totalBrl
+      };
+    }
+
+    /**
+     * =========================================================================
+     * TOAST / NOTIFICAÇÕES
+     * =========================================================================
+     */
+    function showToast(message, tone = "sky") {
+      const container = document.getElementById("toast-container");
+      const tones = {
+        sky: "bg-lab-card border-sky-400/40 text-sky-200",
+        emerald: "bg-lab-card border-emerald-400/40 text-emerald-200",
+        amber: "bg-lab-card border-amber-400/40 text-amber-200",
+        rose: "bg-lab-card border-rose-400/40 text-rose-200"
+      };
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto border rounded-xl px-4 py-3 text-xs sm:text-sm font-medium shadow-xl transition-all ${tones[tone] || tones.sky}`;
+      el.textContent = message;
+      container.appendChild(el);
+
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(8px)";
+        setTimeout(() => el.remove(), 220);
+      }, 3200);
+    }
+
+    /**
+     * =========================================================================
+     * RENDERIZAÇÃO DA INTERFACE
+     * =========================================================================
+     */
+    function renderAll() {
+      renderHeaderAndKpis();
+      renderTabs();
+      renderRewardsTab();
+      renderExpTab();
+      renderDropsTab();
+      renderBossesTab();
+      renderApiTab();
+      renderSyncPanel();
+    }
+
+    function renderHeaderAndKpis() {
+      const char = state.character;
+      document.getElementById("header-char-summary").textContent =
+        `${char.name || "Personagem"} • Lv. ${char.level || 1} • CP ${formatInt(char.combatPower)}`;
+      document.getElementById("badge-char-lv").textContent = `Lv. ${char.level || 1}`;
+
+      const wallet = state.apiConfig.walletAddress || DEFAULT_WALLET_ADDRESS;
+      const shortWallet = wallet.length > 10 ? `${wallet.slice(0, 6)}...${wallet.slice(-4)}` : wallet;
+      document.getElementById("header-wallet-short").textContent = shortWallet;
+
+      const nxpcInput = document.getElementById("nxpc-price-input");
+      if (document.activeElement !== nxpcInput) {
+        nxpcInput.value = state.nxpcUsd;
+      }
+
+      const brlInput = document.getElementById("usd-brl-input");
+      if (document.activeElement !== brlInput) {
+        brlInput.value = state.usdBrl;
+      }
+
+      const oneNesoUsd = nesoToUsd(1);
+      document.getElementById("header-one-neso-usd").textContent =
+        "$" + oneNesoUsd.toLocaleString("en-US", { minimumFractionDigits: 8, maximumFractionDigits: 8 });
+
+      const statusDot = document.getElementById("api-status-dot");
+      const statusLabel = document.getElementById("api-status-label");
+      statusLabel.textContent = state.apiConfig.lastStatus || "Offline / Manual";
+      statusDot.className = "w-2 h-2 rounded-full " + (
+        state.apiConfig.lastStatusTone === "emerald"
+          ? "bg-emerald-400"
+          : state.apiConfig.lastStatusTone === "rose"
+          ? "bg-rose-400"
+          : "bg-amber-400 animate-pulse"
+      );
+      statusLabel.className = "font-mono " + (
+        state.apiConfig.lastStatusTone === "emerald"
+          ? "text-emerald-300"
+          : state.apiConfig.lastStatusTone === "rose"
+          ? "text-rose-300"
+          : "text-amber-300"
+      );
+
+      const t = computeTotals();
+      document.getElementById("kpi-total-neso").textContent = formatInt(t.totalNeso);
+      document.getElementById("kpi-drops-neso").textContent = formatInt(t.dropsNeso);
+      document.getElementById("kpi-bosses-neso").textContent = formatInt(t.bossesNeso);
+
+      document.getElementById("kpi-total-nxpc").textContent = formatNxpc(t.totalNxpc);
+      document.getElementById("kpi-total-usd").textContent = formatUsd(t.totalUsd);
+      document.getElementById("kpi-drops-usd").textContent = formatUsd(t.dropsUsd);
+      document.getElementById("kpi-bosses-usd").textContent = formatUsd(t.bossesUsd);
+      document.getElementById("kpi-total-brl").textContent = formatBrl(t.totalBrl);
+
+      const totalClears = state.bosses.reduce((sum, b) => sum + (Number(b.clears) || 0), 0);
+      document.getElementById("badge-drops-bosses-count").textContent =
+        totalClears > 0 ? `${state.ftItems.length} FT • ${totalClears}x` : `${state.ftItems.length} FT`;
+    }
+
+    function renderTabs() {
+      const tabs = ["rewards", "neso-today", "exp", "drops-bosses", "api"];
+      tabs.forEach(tab => {
+        const btn = document.getElementById(`tab-btn-${tab}`);
+        const panel = document.getElementById(`tab-panel-${tab}`);
+        const isActive = state.activeTab === tab;
+
+        btn.setAttribute("aria-selected", String(isActive));
+        panel.classList.toggle("hidden", !isActive);
+
+        const styleSet = TAB_STYLES[tab];
+        if (styleSet) {
+          btn.className = isActive ? styleSet.active : styleSet.idle;
+        }
+      });
+    }
+
+    /* ===== Histórico, semana automática e atualização diária às 21:05 ===== */
+    const DAILY_UPDATE_HOUR = 21, DAILY_UPDATE_MIN = 5;
+    function ensureHistory() {
+      state.bossRuns = Array.isArray(state.bossRuns) ? state.bossRuns : [];
+      if (!state.history || typeof state.history !== "object") state.history = {};
+      state.history.days = state.history.days || {};
+      state.history.weeklyBaseline = Number(state.history.weeklyBaseline) || 0;
+      state.history.bossWeekly = Array.isArray(state.history.bossWeekly) ? state.history.bossWeekly : [];
+      state.history.bossWeekStart = state.history.bossWeekStart || getBossWeekStartIso();
+      state.history.bossWeekPeak = Number(state.history.bossWeekPeak) || 0;
+    }
+    const bossNesoByCycle = (g) => state.bossRuns.filter(b => poolGroupOf(b) === g).reduce((a, b) => a + (Number(b.neso) || 0), 0);
+
+    function foldFieldLogs() {                 // guarda o FIELD de cada data no histórico diário
+      const sums = {};
+      (state.fieldCycle.logs || []).forEach(l => { sums[l.date] = (sums[l.date] || 0) + (Number(l.neso) || 0); });
+      Object.entries(sums).forEach(([d, v]) => {
+        const r = state.history.days[d] || (state.history.days[d] = { daily: 0, weekly: 0, field: 0 });
+        r.field = v;
+        const usd = nesoToUsd((r.daily || 0) + (r.weekly || 0) + r.field);
+        r.usd = usd; r.brl = usd * (Number(state.usdBrl) || 0);
+      });
+    }
+    function snapshotDay(iso = getTodayIso()) {
+      const h = state.history, daily = bossNesoByCycle("daily"), weeklyNow = bossNesoByCycle("weekly");
+      const weekly = Math.max(0, weeklyNow - h.weeklyBaseline);
+      h.weeklyBaseline = weeklyNow;
+      h.days[iso] = { daily, weekly, field: 0 };
+      foldFieldLogs();
+      const r = h.days[iso], usd = nesoToUsd(r.daily + r.weekly + r.field);
+      r.usd = usd; r.brl = usd * (Number(state.usdBrl) || 0);
+      h.lastDailySync = iso; h.lastDailyAt = new Date().toISOString();
+    }
+    function autoCloseWeeks() {                // fecha a semana sozinha 7 dias após o início
+      const fc = state.fieldCycle, today = getTodayIso();
+      if (!fc.weekStartDate) fc.weekStartDate = today;
+      let first = true, changed = false;
+      while (diffDaysIso(fc.weekStartDate, today) >= 7) {
+        const t = first ? computeTotals() : { fieldWeekNeso: 0, bossesNeso: 0, totalNeso: 0, totalUsd: 0 };
+        if (first) foldFieldLogs();
+        fc.closedWeeks.push({ id: "week-" + Date.now() + "-" + fc.closedWeeks.length, startDate: fc.weekStartDate,
+          endDate: addDaysToIso(fc.weekStartDate, 6), fieldNeso: t.fieldWeekNeso, bossNeso: t.bossesNeso,
+          totalNeso: t.totalNeso, totalUsd: t.totalUsd });
+        if (first) { fc.logs = []; state.history.weeklyBaseline = 0; }
+        fc.weekStartDate = addDaysToIso(fc.weekStartDate, 7); first = false; changed = true;
+      }
+      return changed;
+    }
+    let dailyBusy = false, lastAutoTry = 0;
+    // Ciclo semanal de bosses: quarta-feira às 21:00 no horário local.
+    function getBossWeekStartDate(now = new Date()) {
+      const d = new Date(now);
+      d.setHours(21, 0, 0, 0);
+      const daysSinceWednesday = (d.getDay() - 3 + 7) % 7;
+      d.setDate(d.getDate() - daysSinceWednesday);
+      if (now < d) d.setDate(d.getDate() - 7);
+      return d;
+    }
+    function getBossWeekStartIso(now = new Date()) {
+      const d = getBossWeekStartDate(now);
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    }
+    function currentWeeklyBossNeso() {
+      return (state.bossRuns || []).filter(b => poolGroupOf(b) === "weekly")
+        .reduce((sum, b) => sum + (Number(b.neso) || 0), 0);
+    }
+    function updateBossWeeklyHistory() {
+      ensureHistory();
+      const start = getBossWeekStartIso();
+      const current = currentWeeklyBossNeso();
+      if (state.history.bossWeekStart !== start) {
+        const previous = Number(state.history.bossWeekPeak) || 0;
+        if (previous > 0) {
+          state.history.bossWeekly.unshift({ start: state.history.bossWeekStart, end: start, neso: previous, closedAt: new Date().toISOString() });
+          state.history.bossWeekly = state.history.bossWeekly.slice(0, 26);
+        }
+        state.history.bossWeekStart = start;
+        state.history.bossWeekPeak = 0;
+        state.bossRuns = (state.bossRuns || []).filter(b => poolGroupOf(b) !== "weekly");
+        return true;
+      }
+      if (current > (Number(state.history.bossWeekPeak) || 0)) {
+        state.history.bossWeekPeak = current;
+        return true;
+      }
+      return false;
+    }
+    function renderBossWeeklySummary() {
+      if (updateBossWeeklyHistory()) saveState();
+      const neso = Math.max(currentWeeklyBossNeso(), Number(state.history.bossWeekPeak) || 0);
+      const start = getBossWeekStartDate(), end = new Date(start);
+      end.setDate(end.getDate() + 7);
+      const fmt = d => d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+      document.getElementById("boss-week-range").textContent = `${fmt(start)} 21h → ${fmt(end)} 21h`;
+      document.getElementById("boss-week-neso").textContent = `${formatMK(neso)} NESO`;
+      document.getElementById("boss-week-nxpc").textContent = formatNxpc(nesoToNxpc(neso));
+      document.getElementById("boss-week-usd").textContent = formatUsd(nesoToUsd(neso));
+      document.getElementById("boss-week-brl").textContent = formatBrl(nesoToUsd(neso) * (Number(state.usdBrl) || 0));
+      const hist = state.history.bossWeekly || [];
+      document.getElementById("boss-week-history").innerHTML = hist.length
+        ? hist.map(w => `<div class="flex flex-wrap justify-between gap-2 border-b border-lab-border/60 pb-1"><span>${w.start} → ${w.end}</span><strong class="text-emerald-300">${formatMK(w.neso)} NESO</strong><span class="text-slate-400">${formatUsd(nesoToUsd(w.neso))} • ${formatBrl(nesoToUsd(w.neso) * (Number(state.usdBrl)||0))}</span></div>`).join("")
+        : `<span class="text-slate-500">Nenhuma semana fechada ainda.</span>`;
+    }
+
+    async function dailyTick() {
+      if (dailyBusy) return;
+      dailyBusy = true;
+      try {
+        let dirty = autoCloseWeeks();
+        dirty = updateBossWeeklyHistory() || dirty;
+        const now = new Date(), due = now.getHours() * 60 + now.getMinutes() >= DAILY_UPDATE_HOUR * 60 + DAILY_UPDATE_MIN;
+        if (due && state.history.lastDailySync !== getTodayIso() && !syncRun) {
+          let ready = true;
+          if (state.apiConfig.apiKey) {
+            if (Date.now() - lastAutoTry < WAIT_EVERY_MS) return;          // tenta no máximo 1x por minuto
+            lastAutoTry = Date.now();
+            const r = await syncFromMsu({ silent: true });
+            const late = now.getHours() * 60 + now.getMinutes() >= BOSS_RESET_HOUR * 60 + 25;
+            ready = r.ok && (r.weekly > 0 || late);                         // semanais demoram +5 min: espera até 21:25
+            dirty = true;
+          }
+          if (ready) snapshotDay();
+        }
+        updateResetLabel();
+        if (dirty) { saveState(); renderAll(); }
+      } finally { dailyBusy = false; }
+    }
+
+    function renderHistory() {
+      ensureHistory();
+      const days = state.history.days, today = getTodayIso();
+      const dTotal = (r) => (r.daily || 0) + (r.weekly || 0) + (r.field || 0);
+      const dNow = bossNesoByCycle("daily");
+      document.getElementById("hist-today-daily").textContent = formatInt(dNow);
+      document.getElementById("hist-today-usd").textContent = formatUsd(nesoToUsd(dNow));
+      const at = state.history.lastDailyAt;
+      document.getElementById("hist-update-label").textContent = (at ? `Última atualização: ${new Date(at).toLocaleString("pt-BR")} • ` : "") + "atualiza diariamente às 21:05";
+
+      const last30 = Array.from({ length: 30 }, (_, i) => addDaysToIso(today, i - 29));
+      let sum = { daily: 0, weekly: 0, field: 0, usd: 0, brl: 0 }, best = { iso: "", v: 0 };
+      last30.forEach(d => { const r = days[d]; if (!r) return;
+        ["daily", "weekly", "field", "usd", "brl"].forEach(k => sum[k] += r[k] || 0);
+        if (dTotal(r) > best.v) best = { iso: d, v: dTotal(r) }; });
+      const total = sum.daily + sum.weekly + sum.field, active = last30.filter(d => days[d]).length;
+      document.getElementById("m30-neso").textContent = formatMK(total);
+      document.getElementById("m30-split").textContent = `D ${formatMK(sum.daily)} • S ${formatMK(sum.weekly)} • F ${formatMK(sum.field)}`;
+      document.getElementById("m30-usd").textContent = formatUsd(sum.usd);
+      document.getElementById("m30-brl").textContent = formatBrl(sum.brl);
+      document.getElementById("m30-avg").textContent = formatMK(active ? total / active : 0);
+      document.getElementById("m30-best").textContent = best.iso ? `Melhor: ${best.iso.slice(5)} • ${formatMK(best.v)}` : "—";
+      const max = Math.max(1, ...last30.map(d => days[d] ? dTotal(days[d]) : 0));
+      document.getElementById("hist-bars").innerHTML = last30.map(d => {
+        const v = days[d] ? dTotal(days[d]) : 0;
+        return `<div title="${d}: ${formatInt(v)} NESO" class="flex-1 rounded-t ${v ? "bg-amber-400" : "bg-lab-panel"}" style="height:${Math.max(4, (v / max) * 100)}%"></div>`;
+      }).join("");
+
+      const months = {};
+      Object.entries(days).forEach(([d, r]) => { const m = d.slice(0, 7), a = months[m] || (months[m] = { daily: 0, weekly: 0, field: 0, usd: 0, brl: 0 });
+        ["daily", "weekly", "field", "usd", "brl"].forEach(k => a[k] += r[k] || 0); });
+      const keys = Object.keys(months).sort();
+      document.getElementById("hist-months-body").innerHTML = keys.length ? [...keys].reverse().map(m => {
+        const a = months[m], tot = a.daily + a.weekly + a.field, prev = months[keys[keys.indexOf(m) - 1]];
+        const pt = prev ? prev.daily + prev.weekly + prev.field : 0;
+        const delta = pt > 0 ? ((tot - pt) / pt) * 100 : null;
+        return `<tr class="text-right tabular-nums"><td class="py-2 px-2 text-left text-amber-300">${m}</td><td class="px-2">${formatMK(a.daily)}</td><td class="px-2">${formatMK(a.weekly)}</td><td class="px-2">${formatMK(a.field)}</td><td class="px-2 font-bold text-white">${formatMK(tot)}</td><td class="px-2 text-emerald-400">${formatUsd(a.usd)}</td><td class="px-2 text-sky-300">${formatBrl(a.brl)}</td><td class="px-2 ${delta === null ? "text-slate-500" : delta >= 0 ? "text-emerald-400" : "text-rose-400"}">${delta === null ? "—" : (delta >= 0 ? "+" : "") + delta.toFixed(1) + "%"}</td></tr>`;
+      }).join("") : `<tr><td colspan="8" class="py-4 text-center text-slate-500">Os dias serão registrados automaticamente às 21:05.</td></tr>`;
+    }
+
+    /* ===== Botão "Sincronizar com a API" com espera pelos bosses semanais ===== */
+    const BOSS_RESET_HOUR = 21;                    // bosses resetam às 21:00; semanais demoram +5 min para aparecer
+    const WAIT_EVERY_MS = 60000, WAIT_MAX_TRIES = 15;
+    let syncRun = null, syncMsg = "";
+
+    function nextResetDate() {
+      const now = new Date();
+      const d = new Date(now);
+      d.setHours(BOSS_RESET_HOUR, 0, 0, 0);
+      const daysUntilWednesday = (3 - d.getDay() + 7) % 7;
+      d.setDate(d.getDate() + daysUntilWednesday);
+      if (d <= now) d.setDate(d.getDate() + 7);
+      return d;
+    }
+    function updateResetLabel() {
+      const el = document.getElementById("sync-reset-label"); if (!el) return;
+      const ms = nextResetDate() - Date.now(), h = Math.floor(ms / 36e5), m = Math.floor((ms % 36e5) / 6e4);
+      el.textContent = `Próximo reset semanal: quarta-feira às ${String(BOSS_RESET_HOUR).padStart(2, "0")}:00 (em ${h}h${String(m).padStart(2, "0")}) • API pode levar +5 min`;
+    }
+    function renderSyncPanel() {
+      if (!document.getElementById("sync-status")) return;
+      updateResetLabel();
+      const grp = (g) => state.bossRuns.filter(b => poolGroupOf(b) === g);
+      const sum = (l) => l.reduce((a, b) => a + (Number(b.neso) || 0), 0);
+      const d = grp("daily"), w = grp("weekly");
+      document.getElementById("sync-chars").textContent = state.characters.length;
+      document.getElementById("sync-daily").textContent = d.length;
+      document.getElementById("sync-daily-neso").textContent = `${formatInt(sum(d))} NESO`;
+      document.getElementById("sync-weekly").textContent = w.length;
+      document.getElementById("sync-weekly-neso").textContent = `${formatInt(sum(w))} NESO`;
+      document.getElementById("sync-last").textContent = state.apiConfig.lastSync ? new Date(state.apiConfig.lastSync).toLocaleString("pt-BR") : "—";
+      const st = document.getElementById("sync-status");
+      st.textContent = syncRun ? syncMsg : (syncMsg || "Nenhuma sincronização ainda.");
+      st.className = "text-sm font-mono " + (syncRun ? "text-sky-300" : /sucesso|completa/i.test(syncMsg) ? "text-emerald-300" : "text-amber-300");
+      document.getElementById("btn-sync-cancel").hidden = !syncRun;
+      const btn = document.getElementById("btn-sync-now");
+      btn.disabled = !!syncRun; btn.classList.toggle("opacity-60", !!syncRun);
+      document.getElementById("sync-boss-list").innerHTML = state.bossRuns.map(b =>
+        `<span class="text-[11px] font-mono px-2 py-1 rounded-lg bg-lab-card border border-lab-border text-slate-300">${escapeHtml(b.name)} • <span class="text-amber-300">${formatMK(b.neso)}</span></span>`).join("");
+    }
+
+    async function syncWithWait() {
+      if (syncRun) return;
+      const wait = document.getElementById("sync-wait-weekly").checked;
+      syncRun = { cancel: false };
+      try {
+        for (let i = 1; i <= (wait ? WAIT_MAX_TRIES : 1) && !syncRun.cancel; i++) {
+          syncMsg = i === 1 ? "Consultando a API..." : `Aguardando bosses semanais... tentativa ${i}/${WAIT_MAX_TRIES}`;
+          renderSyncPanel();
+          const r = await syncFromMsu({ silent: i > 1 });
+          if (!r.ok) { syncMsg = r.noKey ? "Cole a API Key abaixo para sincronizar." : "API fora do ar ou bloqueada — modo manual mantido."; break; }
+          renderAll();
+          if (!wait || r.weekly > 0) { syncMsg = `Sincronização concluída com sucesso${r.weekly ? "" : " (sem bosses semanais)"}.`; break; }
+          if (i === WAIT_MAX_TRIES) { syncMsg = "Sincronizado, mas os bosses semanais ainda não apareceram. Tente de novo em alguns minutos."; break; }
+          await new Promise(res => { const t = setTimeout(res, WAIT_EVERY_MS); syncRun.skip = () => { clearTimeout(t); res(); }; });
+        }
+        if (syncRun?.cancel) syncMsg = "Espera cancelada. Dados atuais mantidos.";
+      } finally { syncRun = null; renderSyncPanel(); }
+    }
+
+    function renderRewardsTab() {
+      const char = state.character;
+      const nameEl = document.getElementById("char-name-input");
+      const jobEl = document.getElementById("char-job-input");
+      const lvEl = document.getElementById("char-level-input");
+      const cpEl = document.getElementById("char-cp-input");
+      const expEl = document.getElementById("char-exp-pct-input");
+
+      if (document.activeElement !== nameEl) nameEl.value = char.name || "";
+      if (document.activeElement !== jobEl) jobEl.value = char.job || "";
+      if (document.activeElement !== lvEl) lvEl.value = char.level ?? 1;
+      if (document.activeElement !== cpEl) cpEl.value = char.combatPower ?? 0;
+      if (document.activeElement !== expEl) expEl.value = char.expPercent ?? 0;
+
+      document.getElementById("char-cp-display").textContent = formatInt(char.combatPower);
+      const clampedExp = Math.max(0, Math.min(100, Number(char.expPercent) || 0));
+      document.getElementById("char-exp-bar").style.width = `${clampedExp}%`;
+      document.getElementById("rewards-wallet-display").textContent =
+        state.apiConfig.walletAddress || DEFAULT_WALLET_ADDRESS;
+
+      // Cotações na aba inicial
+      const rNxpcEl = document.getElementById("rewards-nxpc-usd-input");
+      const rBrlEl = document.getElementById("rewards-usd-brl-input");
+      if (document.activeElement !== rNxpcEl) rNxpcEl.value = state.nxpcUsd;
+      if (document.activeElement !== rBrlEl) rBrlEl.value = state.usdBrl;
+
+      document.getElementById("rewards-one-neso-usd").textContent =
+        "$" + nesoToUsd(1).toLocaleString("en-US", { minimumFractionDigits: 8, maximumFractionDigits: 8 });
+      document.getElementById("rewards-100k-neso-brl").textContent =
+        formatBrl(nesoToUsd(NESO_PER_NXPC) * (Number(state.usdBrl) || 0));
+
+      // Semana atual de 7 dias & FIELD NESO
+      const startIso = state.fieldCycle.weekStartDate || getTodayIso();
+      const endIso = addDaysToIso(startIso, 6);
+      const elapsedDays = diffDaysIso(startIso, getTodayIso());
+      const daysLeft = Math.max(0, 7 - elapsedDays);
+
+      const startInputEl = document.getElementById("field-week-start-input");
+      const dateInputEl = document.getElementById("field-neso-date");
+      if (document.activeElement !== startInputEl) startInputEl.value = startIso;
+      if (document.activeElement !== dateInputEl && !dateInputEl.value) dateInputEl.value = getTodayIso();
+
+      document.getElementById("week-cycle-range-label").textContent = `${startIso} → ${endIso} (7d)`;
+      document.getElementById("week-days-left-label").textContent =
+        elapsedDays >= 7 ? "Ciclo de 7 dias completado — pronto p/ fechar" : `${daysLeft} dia(s) p/ fechar 7d`;
+
+      const t = computeTotals();
+      document.getElementById("week-total-neso").textContent = formatInt(t.totalNeso);
+      document.getElementById("week-field-neso-sub").textContent = `Field: ${formatInt(t.fieldWeekNeso)} NESO`;
+      document.getElementById("week-total-nxpc").textContent = formatNxpc(t.totalNxpc);
+      document.getElementById("week-total-usd").textContent = formatUsd(t.totalUsd);
+      document.getElementById("week-total-brl").textContent = formatBrl(t.totalBrl);
+      document.getElementById("field-current-week-sum").textContent = `${formatInt(t.fieldWeekNeso)} NESO`;
+
+      // Tabela de lançamentos FIELD da semana atual
+      const logsBody = document.getElementById("field-logs-body");
+      logsBody.innerHTML = "";
+      const fieldLogs = state.fieldCycle.logs || [];
+      if (fieldLogs.length === 0) {
+        logsBody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-5 px-3 text-center text-xs text-slate-400">
+              Nenhum farm de FIELD registrado nesta semana ainda.
+            </td>
+          </tr>
+        `;
+      } else {
+        [...fieldLogs].reverse().forEach(entry => {
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-lab-card/80 transition";
+          tr.innerHTML = `
+            <td class="py-2 px-3 font-mono text-amber-300 whitespace-nowrap">${escapeHtml(entry.date)}</td>
+            <td class="py-2 px-3 text-slate-200">${escapeHtml(entry.note || "Field Farm")}</td>
+            <td class="py-2 px-3 text-right font-mono font-bold text-emerald-300 tabular-nums">${formatInt(entry.neso)}</td>
+            <td class="py-2 px-3 text-right font-mono text-sky-300 tabular-nums">${formatUsd(nesoToUsd(entry.neso))}</td>
+            <td class="py-2 px-2 text-center">
+              <button type="button" data-remove-field-id="${entry.id}" class="text-slate-500 hover:text-rose-400 text-xs font-mono cursor-pointer" title="Remover lançamento">✕</button>
+            </td>
+          `;
+          logsBody.appendChild(tr);
+        });
+      }
+
+      // Histórico de fechamentos semanais (7 em 7 dias)
+      const closuresList = document.getElementById("weekly-closures-list");
+      closuresList.innerHTML = "";
+      const closedWeeks = state.fieldCycle.closedWeeks || [];
+      if (closedWeeks.length === 0) {
+        closuresList.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Nenhuma semana fechada ainda. O fechamento é automático após 7 dias.</p>`;
+      } else {
+        [...closedWeeks].reverse().forEach(w => {
+          const item = document.createElement("div");
+          item.className = "bg-lab-panel border border-lab-border rounded-xl p-3 space-y-1";
+          item.innerHTML = `
+            <div class="flex items-center justify-between text-amber-300 font-bold">
+              <span>${escapeHtml(w.startDate)} → ${escapeHtml(w.endDate)}</span>
+              <span class="text-emerald-400">${formatUsd(w.totalUsd)}</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-300">
+              <span>Total: <strong>${formatInt(w.totalNeso)}</strong> NESO</span>
+              <span class="text-slate-400">Field: ${formatInt(w.fieldNeso)}</span>
+            </div>
+          `;
+          closuresList.appendChild(item);
+        });
+      }
+
+      document.getElementById("rewards-lucky-neso").textContent = formatMK(t.luckyNeso);
+      document.getElementById("rewards-lucky-usd").textContent = formatUsd(nesoToUsd(t.luckyNeso));
+      document.getElementById("rewards-crystal-neso").textContent = formatMK(t.crystalNeso);
+      document.getElementById("rewards-crystal-usd").textContent = formatUsd(nesoToUsd(t.crystalNeso));
+      document.getElementById("rewards-ft-neso").textContent = formatInt(t.dropsNeso);
+      document.getElementById("rewards-ft-usd").textContent = formatUsd(t.dropsUsd);
+      document.getElementById("rewards-total-nxpc").textContent = formatNxpc(t.totalNxpc);
+      document.getElementById("rewards-total-usd").textContent = formatUsd(t.totalUsd);
+      renderHistory();
+    }
+
+    /* ===== Personagens (preparado para a API) ===== */
+    const MSU_DEFAULT_AVATARS = {};
+
+    function ensureCharacters() {
+      if (!Array.isArray(state.characters) || !state.characters.length) {
+        const c = state.character;
+        state.characters = [{ id: DEFAULT_CHARACTER_ID, name: c.name || "Meu Personagem",
+          job: c.job, level: c.level, combatPower: c.combatPower, expPercent: c.expPercent }];
+        state.character.name = state.characters[0].name;
+        state.activeCharacterId = DEFAULT_CHARACTER_ID;
+      }
+      if (!state.characters.some(x => x.id === state.activeCharacterId)) state.activeCharacterId = state.characters[0].id;
+    }
+    function charImage(c) { return c.imageUrl || MSU_DEFAULT_AVATARS[c.id] || ""; }
+
+    function syncActiveToList() {
+      const e = state.characters.find(x => x.id === state.activeCharacterId);
+      if (e) Object.assign(e, { name: state.character.name, job: state.character.job, level: state.character.level,
+        combatPower: state.character.combatPower, expPercent: state.character.expPercent });
+    }
+    function selectCharacter(id) {
+      syncActiveToList();
+      const c = state.characters.find(x => x.id === id);
+      if (!c) return;
+      state.activeCharacterId = id;
+      Object.assign(state.character, { name: c.name, job: c.job || "", level: c.level || 1,
+        combatPower: c.combatPower || 0, expPercent: c.expPercent || 0 });
+      saveState(); renderAll();
+    }
+    // Lista vinda de /accounts/{wallet}/characters (formato exato a confirmar)
+    function mergeMsuCharacters(data) {
+      const list = Array.isArray(data) ? data : (data?.elements || data?.characters || []);
+      list.forEach(item => {
+        const id = msuPick(item, ["assetKey", "id"], "string");
+        if (!id) return;
+        let entry = state.characters.find(x => x.id === id);
+        if (!entry) { entry = { id }; state.characters.push(entry); }
+        const g = (keys, t) => msuPick(item, keys, t);
+        Object.entries({
+          name: g(["name", "nickname", "characterName"], "string"), job: g(["job", "jobName", "class"], "string"),
+          level: g(["level", "lv"], "number"), combatPower: g(["combatPower", "cp"], "number"),
+          expPercent: g(["expPercent", "expRate"], "number"),
+          imageUrl: g(["imageUrl", "image", "imgUrl", "avatarUrl", "thumbnailUrl"], "string")
+        }).forEach(([k, v]) => { if (v !== undefined) entry[k] = v; });
+      });
+    }
+
+    function renderExpCharacter() {
+      ensureCharacters();
+      const char = state.character, act = state.characters.find(x => x.id === state.activeCharacterId);
+      const chips = document.getElementById("exp-char-chips");
+      chips.innerHTML = state.characters.map(c => {
+        const on = c.id === state.activeCharacterId, im = charImage(c);
+        return `<button type="button" data-char-id="${escapeHtml(c.id)}" class="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-xl border text-xs font-semibold cursor-pointer ${on ? "bg-violet-500/20 text-violet-200 border-violet-400" : "bg-lab-card text-slate-400 border-lab-border hover:bg-lab-hover"}">
+          ${im ? `<img src="${escapeHtml(im)}" class="w-7 h-7 object-contain" style="image-rendering:pixelated" alt="">` : ""}${escapeHtml(c.name || "?")}</button>`;
+      }).join("");
+      chips.onclick = (e) => { const b = e.target.closest("[data-char-id]"); if (b) selectCharacter(b.dataset.charId); };
+
+      const img = document.getElementById("exp-char-img"), src = charImage(act);
+      img.style.display = src ? "" : "none"; if (src) img.src = src;
+      document.getElementById("exp-char-name").textContent = char.name || "Personagem";
+      document.getElementById("exp-char-job").textContent = char.job || "Classe: aguardando API";
+      document.getElementById("exp-char-level").textContent = `Lv. ${char.level || 1}`;
+      const pct = Math.max(0, Math.min(100, Number(char.expPercent) || 0));
+      document.getElementById("exp-char-pct").textContent = `${pct.toFixed(2)}%`;
+      document.getElementById("exp-char-bar").style.width = pct + "%";
+
+      const xpLv = Number(state.expSimulation.xpPerLevel) || 0;
+      const toNext = Number(char.xpToNext) || xpLv * (1 - pct / 100);
+      const byDay = {};
+      (char.xpLogs || []).forEach(l => { byDay[l.date] = (byDay[l.date] || 0) + (Number(l.xpGained) || 0); });
+      const days = Object.keys(byDay).sort().slice(-7), avg = days.length ? days.reduce((a, d) => a + byDay[d], 0) / days.length : 0;
+      const eta = avg > 0 ? Math.ceil(toNext / avg) : null;
+      const tile = (l, v, c) => `<div class="bg-lab-card border border-lab-border rounded-xl p-3"><div class="text-[10px] font-mono uppercase text-slate-500">${l}</div><div class="text-sm font-bold font-mono tabular-nums mt-1 ${c}">${v}</div></div>`;
+      document.getElementById("exp-tiles").innerHTML =
+        tile("XP p/ próximo level", toNext ? formatCompactXp(toNext) : "—", "text-amber-300") +
+        tile("XP médio / dia (7d)", avg ? formatCompactXp(avg) : "—", "text-sky-300") +
+        tile("Dias p/ próximo level", eta ? `${eta} dias` : "—", "text-violet-300");
+
+      const lv = Number(char.level) || 1, tEl = document.getElementById("exp-target-level");
+      const target = Number(state.expSimulation.targetLevel) > lv ? Number(state.expSimulation.targetLevel) : lv + 1;
+      if (document.activeElement !== tEl) tEl.value = state.expSimulation.targetLevel || target;
+      const wanted = Number(state.expSimulation.targetLevel) || target;
+      const out = document.getElementById("exp-target-result");
+      if (wanted <= lv) out.textContent = `Lv. ${wanted} já foi atingido.`;
+      else {
+        const need = toNext + (wanted - lv - 1) * xpLv, d = avg > 0 ? Math.ceil(need / avg) : null;
+        const date = d ? new Date(Date.now() + d * 864e5).toLocaleDateString("pt-BR") : "";
+        out.innerHTML = `Lv. ${lv} → <strong class="text-white">Lv. ${wanted}</strong>: <span class="text-amber-300">${formatCompactXp(need)}</span> • ` +
+          (d ? `<strong class="text-violet-300">~${d} dias</strong> (previsão ${date})` : `<span class="text-slate-500">sem XP diário registrado — a API alimentará</span>`);
+      }
+      document.getElementById("exp-data-source").textContent = state.apiConfig.lastSync
+        ? `API • ${new Date(state.apiConfig.lastSync).toLocaleString("pt-BR")}` : "Aguardando API";
+    }
+
+    function renderExpTab() {
+      renderExpCharacter();
+      const char = state.character;
+      const sim = state.expSimulation;
+      const dateEl = document.getElementById("xp-date-input");
+      if (document.activeElement !== dateEl) {
+        dateEl.value = char.selectedExpDate || getTodayIso();
+      }
+
+      const xpPerLvEl = document.getElementById("sim-xp-per-level-input");
+      const targetLvEl = document.getElementById("sim-target-level-input");
+      const sourceEl = document.getElementById("sim-daily-xp-source");
+      const customXpEl = document.getElementById("sim-custom-daily-xp");
+      const hoursDayEl = document.getElementById("sim-hours-per-day");
+
+      if (document.activeElement !== xpPerLvEl) xpPerLvEl.value = sim.xpPerLevel ?? 2400000000000;
+      if (document.activeElement !== targetLvEl) targetLvEl.value = sim.targetLevel ?? ((char.level || 265) + 5);
+      if (document.activeElement !== sourceEl) sourceEl.value = sim.dailySource || "selected-day";
+      if (document.activeElement !== customXpEl) customXpEl.value = sim.customDailyXp ?? 0;
+      if (document.activeElement !== hoursDayEl) hoursDayEl.value = sim.hoursPerDay ?? 4;
+
+      const logs = Array.isArray(char.xpLogs) ? char.xpLogs : [];
+      const selectedDate = dateEl.value || char.selectedExpDate || getTodayIso();
+      const selectedDayXp = logs
+        .filter(l => l.date === selectedDate)
+        .reduce((sum, l) => sum + (Number(l.xpGained) || 0), 0);
+      const totalXp = logs.reduce((sum, l) => sum + (Number(l.xpGained) || 0), 0);
+
+      document.getElementById("xp-selected-day-val").textContent = formatCompactXp(selectedDayXp);
+      document.getElementById("xp-total-accumulated").textContent = formatCompactXp(totalXp);
+
+      // Cálculo de simulação de XP para passar de level e dias/horas necessárias
+      const currentLv = Math.max(1, Number(char.level) || 1);
+      const currentPct = Math.max(0, Math.min(100, Number(char.expPercent) || 0));
+      const xpPerLevel = Math.max(1, Number(sim.xpPerLevel) || 1);
+      const targetLv = Math.max(currentLv, Math.min(300, Number(sim.targetLevel) || currentLv));
+      const hoursPerDay = Math.max(0.5, Math.min(24, Number(sim.hoursPerDay) || 4));
+
+      document.getElementById("sim-base-char-summary").textContent =
+        `Lv. ${currentLv} (${currentPct.toFixed(1)}%) → Alvo Lv. ${targetLv}`;
+
+      const xpRemainingCurrentLevel = xpPerLevel * (1 - currentPct / 100);
+      const fullLevelsAfterNext = Math.max(0, targetLv - (currentLv + 1));
+      const xpToTarget = targetLv <= currentLv
+        ? 0
+        : xpRemainingCurrentLevel + (fullLevelsAfterNext * xpPerLevel);
+
+      const byDateMap = new Map();
+      logs.forEach(l => {
+        const prev = byDateMap.get(l.date) || 0;
+        byDateMap.set(l.date, prev + (Number(l.xpGained) || 0));
+      });
+      const aggregatedDays = Array.from(byDateMap.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+      const dailyAvgXp = aggregatedDays.length > 0 ? totalXp / aggregatedDays.length : 0;
+
+      let dailyPaceXp = selectedDayXp;
+      let paceLabel = `Dia ${selectedDate}`;
+      if (sim.dailySource === "daily-avg") {
+        dailyPaceXp = dailyAvgXp;
+        paceLabel = `Média (${aggregatedDays.length}d)`;
+      } else if (sim.dailySource === "custom") {
+        dailyPaceXp = Math.max(0, Number(sim.customDailyXp) || 0);
+        paceLabel = "Customizado";
+      }
+
+      document.getElementById("sim-xp-next-level").textContent = formatInt(xpRemainingCurrentLevel) + " XP";
+      document.getElementById("sim-xp-next-level-compact").textContent = formatCompactXp(xpRemainingCurrentLevel);
+
+      document.getElementById("sim-xp-to-target").textContent = formatInt(xpToTarget) + " XP";
+      document.getElementById("sim-xp-to-target-compact").textContent = formatCompactXp(xpToTarget);
+
+      document.getElementById("sim-pace-used-label").textContent =
+        `${paceLabel}: ${formatCompactXp(dailyPaceXp)}/dia`;
+
+      const xpPerHour = dailyPaceXp / hoursPerDay;
+      document.getElementById("sim-xp-per-hour-label").textContent =
+        `${formatCompactXp(xpPerHour)}/hora (${hoursPerDay}h/d)`;
+
+      if (dailyPaceXp > 0) {
+        const daysNeeded = xpToTarget / dailyPaceXp;
+        const est = formatDurationEstimate(daysNeeded, hoursPerDay);
+        document.getElementById("sim-days-needed").textContent = est.daysText;
+        document.getElementById("sim-hours-needed").textContent = est.hoursText;
+      } else {
+        document.getElementById("sim-days-needed").textContent = "—";
+        document.getElementById("sim-hours-needed").textContent = "—";
+      }
+
+      // Barras por dia
+      const maxDayXp = aggregatedDays.reduce((m, [, v]) => Math.max(m, v), 0);
+      const barsEl = document.getElementById("xp-chart-bars");
+      barsEl.innerHTML = "";
+
+      if (aggregatedDays.length === 0) {
+        barsEl.innerHTML = `<p class="text-xs text-slate-400">Nenhum registro de XP ainda.</p>`;
+      } else {
+        aggregatedDays.forEach(([day, xpVal]) => {
+          const pct = maxDayXp > 0 ? (xpVal / maxDayXp) * 100 : 0;
+          const row = document.createElement("div");
+          row.className = "space-y-1";
+          row.innerHTML = `
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="${day === selectedDate ? "text-violet-300 font-bold" : "text-slate-300"}">${escapeHtml(day)}</span>
+              <span class="text-emerald-300 tabular-nums">${formatCompactXp(xpVal)}</span>
+            </div>
+            <div class="w-full h-2 bg-lab-panel rounded-full overflow-hidden border border-lab-border/80">
+              <div class="h-full bg-violet-400 rounded-full" style="width: ${pct.toFixed(1)}%"></div>
+            </div>
+          `;
+          barsEl.appendChild(row);
+        });
+      }
+
+      // Tabela histórico XP
+      const xpBody = document.getElementById("xp-history-body");
+      xpBody.innerHTML = "";
+      if (logs.length === 0) {
+        xpBody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-6 px-3 text-center text-xs text-slate-400">
+              Adicione um registro de XP no formulário acima para acompanhar seu progresso diário.
+            </td>
+          </tr>
+        `;
+      } else {
+        const sortedLogs = [...logs].sort((a, b) => b.date.localeCompare(a.date));
+        sortedLogs.forEach(entry => {
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-lab-card/80 transition";
+          tr.innerHTML = `
+            <td class="py-2.5 px-3 font-mono text-violet-300 whitespace-nowrap">${escapeHtml(entry.date)}</td>
+            <td class="py-2.5 px-3 text-slate-200">${escapeHtml(entry.note || "Sessão de treino")}</td>
+            <td class="py-2.5 px-3 text-right font-mono font-semibold text-emerald-300 tabular-nums">${formatInt(entry.xpGained)}</td>
+            <td class="py-2.5 px-3 text-center">
+              <button type="button" data-remove-xp-id="${entry.id}" class="text-slate-500 hover:text-rose-400 text-xs font-mono cursor-pointer" title="Remover registro">✕</button>
+            </td>
+          `;
+          xpBody.appendChild(tr);
+        });
+      }
+    }
+
+    function renderDropsTab() {
+      const tbody = document.getElementById("drops-table-body");
+      const barsContainer = document.getElementById("drops-distribution-bars");
+      const t = computeTotals();
+
+      const totalQty = state.ftItems.reduce((s, i) => s + (Number(i.qty) || 0), 0);
+      const dropsNxpc = nesoToNxpc(t.dropsNeso);
+
+      tbody.innerHTML = "";
+      barsContainer.innerHTML = "";
+
+      const defaultIds = new Set(DEFAULT_FT_ITEMS.map(d => d.id));
+
+      state.ftItems.forEach((item, idx) => {
+        const unitNeso = Number(item.unitNeso) || 0;
+        const qty = Number(item.qty) || 0;
+        const itemNeso = unitNeso * qty;
+        const itemNxpc = nesoToNxpc(itemNeso);
+        const itemUsd = nesoToUsd(itemNeso);
+        const share = t.dropsNeso > 0 ? (itemNeso / t.dropsNeso) * 100 : 0;
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-lab-card/50 transition";
+
+        const canRemove = !defaultIds.has(item.id);
+
+        tr.innerHTML = `
+          <td class="py-3 px-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: hsl(${(idx * 43) % 360}, 78%, 60%)"></span>
+              <div>
+                <div class="font-semibold text-white">${escapeHtml(item.name)}</div>
+                <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-lab-card text-slate-400 border border-lab-border">${escapeHtml(item.tag || "FT")}</span>
+              </div>
+            </div>
+          </td>
+          <td class="py-3 px-4 text-right">
+            <input
+              type="number"
+              min="0"
+              step="1"
+              data-drop-price-id="${item.id}"
+              value="${unitNeso}"
+              class="drop-price-input w-28 sm:w-32 bg-lab-card border border-lab-border rounded-lg px-2.5 py-1.5 text-right font-mono text-xs sm:text-sm text-amber-200 focus:outline-none focus:border-sky-400 tabular-nums"
+              title="Preço unitário em NESO"
+            />
+          </td>
+          <td class="py-3 px-4">
+            <div class="flex items-center justify-center gap-1.5">
+              <button
+                type="button"
+                data-qty-action="dec"
+                data-drop-id="${item.id}"
+                class="w-7 h-7 rounded-lg bg-lab-card hover:bg-lab-hover border border-lab-border text-slate-300 font-mono text-xs flex items-center justify-center cursor-pointer"
+                title="Diminuir 1"
+              >-</button>
+              <input
+                type="number"
+                min="0"
+                step="1"
+                data-drop-qty-id="${item.id}"
+                value="${qty}"
+                class="drop-qty-input w-20 bg-lab-card border border-lab-border rounded-lg px-2 py-1.5 text-center font-mono text-xs sm:text-sm font-semibold text-white focus:outline-none focus:border-sky-400 tabular-nums"
+              />
+              <button
+                type="button"
+                data-qty-action="inc1"
+                data-drop-id="${item.id}"
+                class="px-2 h-7 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 font-mono text-xs font-semibold cursor-pointer"
+              >+1</button>
+              <button
+                type="button"
+                data-qty-action="inc5"
+                data-drop-id="${item.id}"
+                class="px-2 h-7 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-300 font-mono text-xs font-semibold cursor-pointer"
+              >+5</button>
+            </div>
+          </td>
+          <td class="py-3 px-4 text-right font-mono font-semibold text-amber-300 tabular-nums">${formatInt(itemNeso)}</td>
+          <td class="py-3 px-4 text-right font-mono text-violet-300 tabular-nums">${formatNxpc(itemNxpc)}</td>
+          <td class="py-3 px-4 text-right font-mono font-bold text-emerald-400 tabular-nums">${formatUsd(itemUsd)}</td>
+          <td class="py-3 px-4">
+            <div class="flex items-center gap-2">
+              <div class="flex-1 h-2 bg-lab-card rounded-full overflow-hidden border border-lab-border/70">
+                <div class="h-full bg-sky-400 rounded-full transition-all" style="width: ${share.toFixed(1)}%"></div>
+              </div>
+              <span class="w-11 text-right font-mono text-xs text-slate-300 tabular-nums">${share.toFixed(1)}%</span>
+            </div>
+          </td>
+          <td class="py-3 px-3 text-center">
+            ${canRemove
+              ? `<button type="button" data-remove-drop-id="${item.id}" class="text-slate-500 hover:text-rose-400 text-xs font-mono cursor-pointer" title="Remover item customizado">✕</button>`
+              : `<span class="text-slate-700 text-xs font-mono">—</span>`
+            }
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+
+        // Barra visual de distribuição
+        const barRow = document.createElement("div");
+        barRow.className = "space-y-1";
+        barRow.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-200 font-medium">${escapeHtml(item.name)}</span>
+            <span class="font-mono text-slate-400 tabular-nums">
+              <strong class="text-white">×${formatInt(qty)}</strong> • ${formatInt(itemNeso)} NESO • <strong class="text-emerald-300">${formatUsd(itemUsd)}</strong> (${share.toFixed(1)}%)
+            </span>
+          </div>
+          <div class="w-full h-2.5 bg-lab-card rounded-full overflow-hidden border border-lab-border/70">
+            <div
+              class="h-full rounded-full transition-all duration-300"
+              style="width: ${share.toFixed(1)}%; background-color: hsl(${(idx * 43) % 360}, 78%, 60%)"
+            ></div>
+          </div>
+        `;
+        barsContainer.appendChild(barRow);
+      });
+
+      document.getElementById("drops-footer-qty").textContent = formatInt(totalQty);
+      document.getElementById("drops-footer-neso").textContent = formatInt(t.dropsNeso);
+      document.getElementById("drops-footer-nxpc").textContent = formatNxpc(dropsNxpc);
+      document.getElementById("drops-footer-usd").textContent = formatUsd(t.dropsUsd);
+      document.getElementById("drops-chart-total-label").textContent =
+        `Total FT Drops: ×${formatInt(totalQty)} • ${formatUsd(t.dropsUsd)} (${formatInt(t.dropsNeso)} NESO)`;
+    }
+
+    const POOL_GROUPS = [
+      { id: "total",  label: "Pool Total",   badgeClass: "bg-sky-500/15 text-sky-300 border-sky-400/30" },
+      { id: "daily",  label: "Pool Diária",  badgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-400/30" },
+      { id: "weekly", label: "Pool Semanal", badgeClass: "bg-amber-500/15 text-amber-300 border-amber-400/30" }
+    ];
+    const poolGroupOf = (b) => (b.poolId === "daily" ? "daily" : "weekly");
+
+    // "Zakum (Normal / Chaos)" -> { name: "Zakum", diffs: ["Normal","Chaos"] }
+    function splitBoss(boss) {
+      const m = String(boss.name).match(/^(.*?)\s*\((.*)\)\s*$/);
+      const name = (boss.displayName || (m ? m[1] : boss.name)).trim();
+      const diffText = boss.difficulty || (m ? m[2] : "");
+      return { name, diffs: diffText.split("/").map(x => x.trim()).filter(Boolean) };
+    }
+    function difficultyBadge(d) {
+      const k = d.toLowerCase();
+      const c = k.includes("extreme") ? "bg-violet-500/15 text-violet-300 border-violet-400/30"
+        : k.includes("chaos") ? "bg-rose-500/15 text-rose-300 border-rose-400/30"
+        : k.includes("hard") ? "bg-amber-500/15 text-amber-300 border-amber-400/30"
+        : k.includes("easy") ? "bg-emerald-500/15 text-emerald-300 border-emerald-400/30"
+        : "bg-sky-500/15 text-sky-300 border-sky-400/30";
+      return `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded border ${c}">${escapeHtml(d)}</span>`;
+    }
+    // Ícone: usa boss.iconUrl (a ser preenchido pela API) ou a inicial do boss como fallback.
+    function bossIconHtml(boss, name) {
+      const initial = escapeHtml(name.charAt(0).toUpperCase());
+      const fallback = `<span class="w-9 h-9 shrink-0 rounded-lg bg-lab-card border border-lab-border flex items-center justify-center font-mono font-bold text-sky-300">${initial}</span>`;
+      if (!boss.iconUrl) return fallback;
+      return `<img src="${escapeHtml(boss.iconUrl)}" alt="" class="w-9 h-9 shrink-0 rounded-lg bg-lab-card border border-lab-border object-contain" onerror="this.outerHTML=decodeURIComponent('${encodeURIComponent(fallback)}')" />`;
+    }
+
+    function renderBossesTab() {
+      renderBossWeeklySummary();
+      // 2. Filtros: Total / Diária / Semanal
+      if (!POOL_GROUPS.some(g => g.id === state.poolFilter)) state.poolFilter = "total";
+      const filterContainer = document.getElementById("pool-filter-buttons");
+      filterContainer.innerHTML = "";
+      POOL_GROUPS.forEach(g => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.poolFilter = g.id;
+        btn.textContent = g.label;
+        btn.className = state.poolFilter === g.id
+          ? `px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${g.badgeClass}`
+          : "px-3 py-1.5 rounded-xl text-xs font-medium bg-lab-card hover:bg-lab-hover text-slate-400 border border-lab-border cursor-pointer";
+        filterContainer.appendChild(btn);
+      });
+
+      // 3. Subtotais: Total / Diária / Semanal
+      const subtotalsGrid = document.getElementById("pool-subtotals-grid");
+      subtotalsGrid.className = "grid grid-cols-1 sm:grid-cols-3 gap-3";
+      subtotalsGrid.innerHTML = "";
+      POOL_GROUPS.forEach(g => {
+        const list = (state.bossRuns || []).filter(b => g.id === "total" || poolGroupOf(b) === g.id);
+        const poolNeso = list.reduce((sum, b) => sum + (Number(b.neso) || 0), 0);
+        const poolClears = list.length;
+        const card = document.createElement("div");
+        card.className = "bg-lab-panel border border-lab-border rounded-xl p-3.5";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded border ${g.badgeClass}">${g.label}</span>
+            <span class="text-[11px] font-mono text-slate-400">${poolClears}x</span>
+          </div>
+          <div class="text-lg font-bold font-mono text-white tabular-nums">${formatMK(poolNeso)} <span class="text-xs font-normal text-slate-400">NESO</span></div>
+          <div class="text-xs font-mono text-slate-500 tabular-nums">${formatInt(poolNeso)}</div>
+          <div class="text-xs font-mono text-emerald-400 tabular-nums mt-0.5">${formatUsd(nesoToUsd(poolNeso))}</div>
+        `;
+        subtotalsGrid.appendChild(card);
+      });
+
+      // 4. Tabela Filtrada de Bosses
+      const searchTerm = (state.bossSearch || "").trim().toLowerCase();
+      const filteredBosses = (state.bossRuns || []).filter(boss => {
+        const grp = POOL_GROUPS.find(g => g.id === poolGroupOf(boss));
+        const matchesPool = state.poolFilter === "total" || poolGroupOf(boss) === state.poolFilter;
+        const matchesSearch = !searchTerm
+          || boss.name.toLowerCase().includes(searchTerm)
+          || grp.label.toLowerCase().includes(searchTerm);
+        return matchesPool && matchesSearch;
+      });
+
+      const tbody = document.getElementById("bosses-table-body");
+      tbody.innerHTML = "";
+
+      if (filteredBosses.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-8 px-4 text-center text-sm text-slate-400">
+              Aguardando a API — aqui aparecem somente os bosses que você derrotou.
+            </td>
+          </tr>
+        `;
+      } else {
+        filteredBosses.forEach(boss => {
+          const pool = POOL_GROUPS.find(g => g.id === poolGroupOf(boss));
+          const info = splitBoss(boss);
+          const baseNeso = Number(boss.baseNeso) || 0;
+          const clears = Number(boss.clears) || 0;
+          const bossNeso = Number(boss.neso) || 0;
+          const bossUsd = nesoToUsd(bossNeso);
+
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-lab-card/50 transition";
+          tr.innerHTML = `
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-3">
+                ${bossIconHtml(boss, info.name)}
+                <div class="min-w-0">
+                  <div class="font-semibold text-white leading-tight">${escapeHtml(info.name)}</div>
+                  <div class="flex flex-wrap gap-1 mt-1">${info.diffs.map(difficultyBadge).join("")}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-4"><span class="text-[11px] font-mono px-2 py-0.5 rounded border ${pool.badgeClass}">${pool.label}</span></td>
+            <td class="py-3 px-4 text-right font-mono font-semibold text-amber-300 tabular-nums">${formatInt(bossNeso)}</td>
+            <td class="py-3 px-4 text-right font-mono font-bold text-emerald-400 tabular-nums">${formatUsd(bossUsd)}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      const totalClearsAll = state.bosses.reduce((s, b) => s + (Number(b.clears) || 0), 0);
+      document.getElementById("bosses-footer-clears").textContent = formatInt(totalClearsAll);
+      document.getElementById("bosses-footer-neso").textContent = formatInt(t.bossesNeso);
+      document.getElementById("bosses-footer-usd").textContent = formatUsd(t.bossesUsd);
+    }
+
+    function renderApiTab() {
+      const baseInput = document.getElementById("api-base-url-input");
+      const modeSelect = document.getElementById("api-sync-mode-select");
+      const keyInput = document.getElementById("diag-api-key");
+      const walletInput = document.getElementById("diag-wallet");
+      const charIdInput = document.getElementById("diag-char-id");
+      const modeBadge = document.getElementById("api-sync-mode-badge");
+
+      if (document.activeElement !== baseInput) baseInput.value = state.apiConfig.baseUrl || "https://openapi.msu.io/v1rc1";
+      if (document.activeElement !== modeSelect) modeSelect.value = state.apiConfig.syncMode || "offline-manual";
+      if (document.activeElement !== keyInput) keyInput.value = state.apiConfig.apiKey || "";
+      if (document.activeElement !== walletInput) walletInput.value = state.apiConfig.walletAddress || "";
+      if (document.activeElement !== charIdInput) charIdInput.value = state.apiConfig.characterId || "";
+
+      modeBadge.textContent = state.apiConfig.syncMode === "auto-when-ready"
+        ? "Modo: Auto-Sync Futuro"
+        : "Modo: Offline / Manual";
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /**
+     * =========================================================================
+     * AÇÕES DE API / DIAGNÓSTICO
+     * =========================================================================
+     */
+    async function fetchNxpcFromCoinGecko(showFeedback = true) {
+      const btn = document.getElementById("btn-refresh-nxpc");
+      const spinner = document.getElementById("nxpc-spinner");
+      spinner.classList.add("animate-spin");
+      btn.disabled = true;
+
+      try {
+        const url = "https://api.coingecko.com/api/v3/simple/price?ids=nexpace&vs_currencies=usd";
+        const res = await fetch(url, { method: "GET" });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} ${res.statusText}`);
+        }
+        const json = await res.json();
+        const price = json?.nexpace?.usd;
+
+        if (typeof price !== "number" || Number.isNaN(price) || price <= 0) {
+          throw new Error("Resposta da CoinGecko sem preço válido para 'nexpace'.");
+        }
+
+        state.nxpcUsd = price;
+        saveState();
+        renderAll();
+        if (showFeedback) {
+          showToast(`NXPC atualizado via CoinGecko: $${price}`, "emerald");
+        }
+        return { ok: true, status: res.status, data: json };
+      } catch (err) {
+        if (showFeedback) {
+          showToast(`Falha ao buscar CoinGecko (${err.message}). Você pode editar NXPC/USD manualmente.`, "amber");
+        }
+        return { ok: false, error: err.message };
+      } finally {
+        spinner.classList.remove("animate-spin");
+        btn.disabled = false;
+      }
+    }
+
+    async function testMsuOpenApi() {
+      const statusBadge = document.getElementById("diag-status-code");
+      const output = document.getElementById("diag-output");
+      const baseUrl = (document.getElementById("api-base-url-input").value || "https://openapi.msu.io/v1rc1").replace(/\/+$/, "");
+      const apiKey = (document.getElementById("diag-api-key").value || "").trim();
+      const wallet = (document.getElementById("diag-wallet").value || "").trim() || DEFAULT_WALLET_ADDRESS;
+      const characterId = (document.getElementById("diag-char-id").value || "").trim() || DEFAULT_CHARACTER_ID;
+      if (!wallet || !characterId) {
+        statusBadge.textContent = "DADOS AUSENTES";
+        output.textContent = "Informe sua Wallet Address e seu Character ID na aba API & DATA antes de testar a conexão.";
+        showToast("Informe a carteira e o Character ID para testar a API.", "amber");
+        return;
+      }
+
+      state.apiConfig.baseUrl = baseUrl;
+      state.apiConfig.apiKey = apiKey;
+      state.apiConfig.walletAddress = wallet;
+      state.apiConfig.characterId = characterId;
+
+      const endpoint = `${baseUrl}/accounts/${wallet}/neso`;
+      statusBadge.textContent = "CONSULTANDO...";
+      output.textContent = `GET ${endpoint}\nCharacter ID: ${characterId}\nTestando acesso direto no navegador...`;
+
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (apiKey) headers["x-nxopen-api-key"] = apiKey;
+
+        const res = await fetch(endpoint, { method: "GET", headers });
+        const text = await res.text();
+        let parsedBody = text;
+        try {
+          parsedBody = JSON.parse(text);
+        } catch (_) {
+          // Mantém resposta em texto bruto quando não for JSON
+        }
+
+        if (!res.ok) {
+          state.apiConfig.lastStatus = `HTTP ${res.status}`;
+          state.apiConfig.lastStatusTone = "rose";
+          statusBadge.textContent = `HTTP ${res.status}`;
+          output.textContent = JSON.stringify({
+            endpoint,
+            status: res.status,
+            statusText: res.statusText,
+            body: parsedBody,
+            fallback: "Acesso bloqueado ou indisponível no momento; use o lançamento manual."
+          }, null, 2);
+          saveState();
+          renderHeaderAndKpis();
+          showToast(`Endpoint MSU retornou HTTP ${res.status}. Modo manual mantido.`, "amber");
+          return;
+        }
+
+        state.apiConfig.lastStatus = "Online";
+        state.apiConfig.lastStatusTone = "emerald";
+        statusBadge.textContent = `HTTP ${res.status}`;
+        output.textContent = JSON.stringify({
+          endpoint,
+          status: res.status,
+          data: parsedBody
+        }, null, 2);
+        saveState();
+        renderHeaderAndKpis();
+        showToast("Endpoint MSU respondeu com sucesso!", "emerald");
+      } catch (err) {
+        state.apiConfig.lastStatus = "Bloqueado / CORS";
+        state.apiConfig.lastStatusTone = "amber";
+        statusBadge.textContent = "BLOQUEADO / CORS";
+        output.textContent = [
+          `GET ${endpoint}`,
+          `Erro de rede / CORS / bloqueio do MSU: ${err.message}`,
+          `Carteira salva: ${wallet}`,
+          `Nenhuma funcionalidade da planilha ou do simulador foi interrompida.`
+        ].join("\n");
+        saveState();
+        renderHeaderAndKpis();
+        showToast("Acesso direto ao MSU bloqueado/indisponível; modo manual ativo.", "amber");
+      }
+    }
+
+    /* ===== Sincronização MSU Open API (preparada; segura quando a API está offline) ===== */
+    const MSU_ENDPOINTS = {
+      character: (id) => `/characters/${id}`,
+      neso: (w) => `/accounts/${w}/neso`,
+      raffles: (id) => `/msn/characters/${id}/raffles`
+    };
+
+    // Busca recursiva tolerante: o schema exato do v1rc1 ainda não foi confirmado.
+    function msuPick(obj, keys, type) {
+      const wanted = keys.map(k => k.toLowerCase());
+      const queue = [obj];
+      while (queue.length) {
+        const cur = queue.shift();
+        if (!cur || typeof cur !== "object") continue;
+        for (const [k, v] of Object.entries(cur)) {
+          if (wanted.includes(k.toLowerCase()) && typeof v === type) return v;
+          if (v && typeof v === "object") queue.push(v);
+        }
+      }
+      return undefined;
+    }
+
+    async function msuGet(base, path, apiKey) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 10000);
+      try {
+        const res = await fetch(base + path, { headers: { "x-nxopen-api-key": apiKey }, signal: ctrl.signal });
+        const body = await res.json().catch(() => null);
+        if (!res.ok || !body || body.success === false) {
+          throw new Error(`HTTP ${res.status}${body?.error ? " • " + body.error.message : ""}`);
+        }
+        return body.data;
+      } finally { clearTimeout(timer); }
+    }
+
+    function applyMsuCharacter(data) {
+      const applied = [];
+      const set = (label, val, assign) => { if (val !== undefined) { assign(val); applied.push(label); } };
+      set("nome", msuPick(data, ["name", "nickname", "characterName"], "string"), v => state.character.name = v);
+      set("classe", msuPick(data, ["job", "jobName", "class"], "string"), v => state.character.job = v);
+      set("level", msuPick(data, ["level", "lv"], "number"), v => state.character.level = v);
+      set("CP", msuPick(data, ["combatPower", "cp", "battlePower"], "number"), v => state.character.combatPower = v);
+      set("EXP %", msuPick(data, ["expPercent", "expRate"], "number"), v => state.character.expPercent = v);
+      return applied;
+    }
+
+    // Bosses derrotados vindos da API: só entram os que você fez. Mapeamento tolerante (formato a confirmar).
+    function applyMsuBossRuns(raw) {
+      const runs = [];
+      const own = (o, keys, t) => { for (const [k, v] of Object.entries(o)) if (typeof v === t && keys.some(x => x.toLowerCase() === k.toLowerCase())) return v; };
+      const walk = (o, depth = 0) => {
+        if (!o || typeof o !== "object" || depth > 5) return;
+        if (Array.isArray(o)) { o.forEach(x => walk(x, depth + 1)); return; }
+        const name = own(o, ["bossName", "name"], "string"), neso = own(o, ["neso", "nesoAmount", "rewardNeso", "amount"], "number");
+        if (name && neso !== undefined && Object.keys(o).length < 30) {
+          const diff = own(o, ["difficulty", "mode"], "string"), cyc = (own(o, ["cycle", "period", "type", "resetType"], "string") || "").toLowerCase();
+          runs.push({ id: "run-" + runs.length, name: diff && !/\(/.test(name) ? `${name} (${diff})` : name,
+            poolId: cyc.includes("week") ? "weekly" : "daily", neso,
+            iconUrl: own(o, ["iconUrl", "imageUrl", "icon", "image"], "string") || "" });
+          return;
+        }
+        Object.values(o).forEach(v => walk(v, depth + 1));
+      };
+      walk({ raffles: raw.raffles });
+      if (runs.length) state.bossRuns = runs;
+    }
+
+    async function syncFromMsu(opts = {}) {
+      const silent = opts.silent === true;
+      const showToast = (...args) => { if (!silent) window.showToast(...args); };
+      const statusBadge = document.getElementById("diag-status-code");
+      const output = document.getElementById("diag-output");
+      const base = (document.getElementById("api-base-url-input").value || "https://openapi.msu.io/v1rc1").replace(/\/+$/, "");
+      const apiKey = (document.getElementById("diag-api-key").value || state.apiConfig.apiKey || "").trim();
+      const wallet = (document.getElementById("diag-wallet").value || "").trim() || DEFAULT_WALLET_ADDRESS;
+      const charId = (document.getElementById("diag-char-id").value || "").trim() || DEFAULT_CHARACTER_ID;
+
+      if (!apiKey) { showToast("Cole a API Key no campo da aba API & DATA.", "amber"); return { ok: false, noKey: true }; }
+      if (!wallet || !charId) {
+        showToast("Informe sua Wallet Address e seu Character ID na aba API & DATA.", "amber");
+        return { ok: false, missingIdentifiers: true };
+      }
+      Object.assign(state.apiConfig, { baseUrl: base, apiKey, walletAddress: wallet, characterId: charId });
+      statusBadge.textContent = "SINCRONIZANDO...";
+
+      const jobs = {
+        character: msuGet(base, MSU_ENDPOINTS.character(charId), apiKey),
+        neso: msuGet(base, MSU_ENDPOINTS.neso(wallet), apiKey),
+        raffles: msuGet(base, MSU_ENDPOINTS.raffles(charId), apiKey),
+        characters: msuGet(base, `/accounts/${wallet}/characters`, apiKey)
+      };
+      const names = Object.keys(jobs);
+      const results = await Promise.allSettled(Object.values(jobs));
+      const raw = {}, errors = {};
+      results.forEach((r, i) => { r.status === "fulfilled" ? raw[names[i]] = r.value : errors[names[i]] = r.reason.message; });
+
+      if (!Object.keys(raw).length) {
+        state.apiConfig.lastStatus = "API fora do ar / bloqueada";
+        state.apiConfig.lastStatusTone = "amber";
+        statusBadge.textContent = "OFFLINE / MANUAL";
+        output.textContent = JSON.stringify({ aviso: "Nenhum endpoint respondeu. Seus dados manuais foram mantidos.", errors }, null, 2);
+        saveState(); renderHeaderAndKpis();
+        showToast("API do MSU indisponível. Modo manual mantido.", "amber");
+        return { ok: false, errors };
+      }
+
+      const applied = raw.character ? applyMsuCharacter(raw.character) : [];
+      if (raw.character) {
+        const im = msuPick(raw.character, ["imageUrl", "image", "imgUrl", "avatarUrl", "thumbnailUrl"], "string");
+        const act = state.characters.find(x => x.id === charId);
+        if (im && act) act.imageUrl = im;
+      }
+      syncActiveToList();
+      if (raw.characters) mergeMsuCharacters(raw.characters);
+      applyMsuBossRuns(raw);
+      state.apiConfig.lastRaw = raw;                 // cache do último retorno real (para mapear campos)
+      state.apiConfig.lastSync = new Date().toISOString();
+      state.apiConfig.lastStatus = Object.keys(errors).length ? "Parcial" : "Online";
+      state.apiConfig.lastStatusTone = Object.keys(errors).length ? "amber" : "emerald";
+      statusBadge.textContent = state.apiConfig.lastStatus.toUpperCase();
+      output.textContent = JSON.stringify({ camposAplicados: applied, errors, raw }, null, 2);
+      if (!silent) { saveState(); renderAll(); } else { saveState(); }
+      showToast(`Sincronizado. Campos aplicados: ${applied.join(", ") || "nenhum (veja o log)"}.`, "emerald");
+      return { ok: true, daily: state.bossRuns.filter(b => poolGroupOf(b) === "daily").length, weekly: state.bossRuns.filter(b => poolGroupOf(b) === "weekly").length };
+    }
+
+    function simulateFallbackResponse() {
+      const statusBadge = document.getElementById("diag-status-code");
+      const output = document.getElementById("diag-output");
+      const wallet = state.apiConfig.walletAddress || "(não configurada)";
+      const characterId = state.apiConfig.characterId || "(não configurado)";
+      const t = computeTotals();
+
+      const samplePayload = {
+        mode: "simulated-future-schema",
+        wallet,
+        characterId,
+        character: {
+          name: state.character.name,
+          job: state.character.job,
+          level: state.character.level,
+          combatPower: state.character.combatPower,
+          expPercent: state.character.expPercent
+        },
+        rewardsSummary: {
+          fieldWeekNeso: t.fieldWeekNeso,
+          dropsNeso: t.dropsNeso,
+          bossesNeso: t.bossesNeso,
+          totalNeso: t.totalNeso,
+          totalNxpc: Number(t.totalNxpc.toFixed(4)),
+          totalUsd: Number(t.totalUsd.toFixed(4))
+        }
+      };
+
+      state.apiConfig.lastStatus = "Simulação Pronta";
+      state.apiConfig.lastStatusTone = "emerald";
+      statusBadge.textContent = "SIMULAÇÃO";
+      output.textContent = JSON.stringify(samplePayload, null, 2);
+      saveState();
+      renderHeaderAndKpis();
+      showToast("Payload futuro simulado no console de diagnóstico.", "sky");
+    }
+
+    function bindEvents() {
+      // Navegação pelas abas laterais
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetTab = btn.dataset.tab;
+          if (!targetTab) return;
+          state.activeTab = targetTab;
+          saveState();
+          renderTabs();
+        });
+      });
+
+      // Botão do ícone do Kid de Soul Eater volta para aba inicial REWARDS
+      document.getElementById("btn-brand-home").addEventListener("click", () => {
+        state.activeTab = "rewards";
+        saveState();
+        renderTabs();
+      });
+
+      // Pill de status da API abre a aba API & DATA
+      document.getElementById("btn-api-status-pill").addEventListener("click", () => {
+        state.activeTab = "api";
+        saveState();
+        renderTabs();
+      });
+
+      // Cotações na aba inicial REWARDS
+      document.getElementById("rewards-nxpc-usd-input").addEventListener("input", (e) => {
+        const val = parseFloat(e.target.value);
+        state.nxpcUsd = Number.isNaN(val) || val < 0 ? 0 : val;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("rewards-usd-brl-input").addEventListener("input", (e) => {
+        const val = parseFloat(e.target.value);
+        state.usdBrl = Number.isNaN(val) || val < 0 ? 0 : val;
+        saveState();
+        renderHeaderAndKpis();
+        renderRewardsTab();
+      });
+
+      // Início do ciclo de 7 dias
+      document.getElementById("field-week-start-input").addEventListener("change", (e) => {
+        state.fieldCycle.weekStartDate = e.target.value || getTodayIso();
+        saveState();
+        renderRewardsTab();
+      });
+
+      // Adicionar NESO farmado no FIELD
+      document.getElementById("form-field-neso").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const dateVal = document.getElementById("field-neso-date").value || getTodayIso();
+        const nesoVal = parseFloat(document.getElementById("field-neso-amount").value);
+        const noteVal = document.getElementById("field-neso-note").value.trim();
+
+        if (Number.isNaN(nesoVal) || nesoVal <= 0) {
+          showToast("Informe uma quantidade válida de NESO farmado no FIELD.", "amber");
+          return;
+        }
+
+        state.fieldCycle.logs.push({
+          id: "field-" + Date.now(),
+          date: dateVal,
+          neso: Math.round(nesoVal),
+          note: noteVal || "Field Farm"
+        });
+
+        document.getElementById("field-neso-amount").value = "";
+        document.getElementById("field-neso-note").value = "";
+
+        saveState();
+        renderHeaderAndKpis();
+        renderRewardsTab();
+        showToast(`+${formatInt(nesoVal)} NESO adicionados ao FIELD da semana.`, "emerald");
+      });
+
+      // Remover lançamento de FIELD
+      document.getElementById("field-logs-body").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-remove-field-id]");
+        if (!btn) return;
+        const id = btn.dataset.removeFieldId;
+        state.fieldCycle.logs = state.fieldCycle.logs.filter(l => l.id !== id);
+        saveState();
+        renderHeaderAndKpis();
+        renderRewardsTab();
+        showToast("Lançamento de FIELD removido.", "sky");
+      });
+
+      // Fechar ciclo semanal de 7 dias e iniciar novo ciclo
+      document.getElementById("btn-close-week-cycle").addEventListener("click", () => {
+        const t = computeTotals();
+        const startDate = state.fieldCycle.weekStartDate || getTodayIso();
+        const endDate = addDaysToIso(startDate, 6);
+
+        state.fieldCycle.closedWeeks.push({
+          id: "week-" + Date.now(),
+          startDate,
+          endDate,
+          fieldNeso: t.fieldWeekNeso,
+          totalNeso: t.totalNeso,
+          totalUsd: t.totalUsd
+        });
+
+        state.fieldCycle.logs = [];
+        state.fieldCycle.weekStartDate = addDaysToIso(startDate, 7);
+        saveState();
+        renderHeaderAndKpis();
+        renderRewardsTab();
+        showToast(`Semana (${startDate} → ${endDate}) fechada e novo ciclo de 7 dias iniciado!`, "amber");
+      });
+
+      // Perfil do personagem (auto-save)
+      document.getElementById("char-name-input").addEventListener("input", (e) => {
+        state.character.name = e.target.value;
+        saveState();
+        renderHeaderAndKpis();
+        renderExpTab();
+      });
+
+      document.getElementById("char-job-input").addEventListener("input", (e) => {
+        state.character.job = e.target.value;
+        saveState();
+      });
+
+      document.getElementById("char-level-input").addEventListener("input", (e) => {
+        const val = parseInt(e.target.value, 10);
+        state.character.level = Number.isNaN(val) || val < 1 ? 1 : Math.min(300, val);
+        saveState();
+        renderHeaderAndKpis();
+        renderExpTab();
+      });
+
+      document.getElementById("char-cp-input").addEventListener("input", (e) => {
+        const val = parseFloat(e.target.value);
+        state.character.combatPower = Number.isNaN(val) || val < 0 ? 0 : val;
+        document.getElementById("char-cp-display").textContent = formatInt(state.character.combatPower);
+        saveState();
+        renderHeaderAndKpis();
+      });
+
+      document.getElementById("char-exp-pct-input").addEventListener("input", (e) => {
+        const val = parseFloat(e.target.value);
+        const clamped = Number.isNaN(val) ? 0 : Math.max(0, Math.min(100, val));
+        state.character.expPercent = clamped;
+        document.getElementById("char-exp-bar").style.width = `${clamped}%`;
+        saveState();
+        renderExpTab();
+      });
+
+      // Controles do Simulador de Level / Dias / Horas na aba EXP HOJE
+      document.getElementById("sim-xp-per-level-input").addEventListener("input", (e) => {
+        const val = parseFloat(e.target.value);
+        state.expSimulation.xpPerLevel = Number.isNaN(val) || val < 1 ? 1 : val;
+        saveState();
+        renderExpTab();
+      });
+
+      document.getElementById("sim-target-level-input").addEventListener("input", (e) => {
+        const val = parseInt(e.target.value, 10);
+        state.expSimulation.targetLevel = Number.isNaN(val) || val < 1 ? 1 : Math.min(300, val);
+        saveState();
+        renderExpTab();
+      });
+
+      document.getElementById("sim-daily-xp-source").addEventListener("change", (e) => {
+        state.expSimulation.dailySource = e.target.value;
+        saveState();
+        renderExpTab();
+      });
+
+      document.getElementById("sim-custom-daily-xp").addEventListener("input", (e) => {
+        const val = parseFloat(e.target.value);
+        state.expSimulation.customDailyXp = Number.isNaN(val) || val < 0 ? 0 : val;
+        saveState();
+        renderExpTab();
+      });
+
+      document.getElementById("sim-hours-per-day").addEventListener("input", (e) => {
+        const val = parseFloat(e.target.value);
+        state.expSimulation.hoursPerDay = Number.isNaN(val) || val < 0.5 ? 0.5 : Math.min(24, val);
+        saveState();
+        renderExpTab();
+      });
+
+      // Seleção de Dia X no rastreador de XP
+      document.getElementById("xp-date-input").addEventListener("change", (e) => {
+        state.character.selectedExpDate = e.target.value || getTodayIso();
+        saveState();
+        renderExpTab();
+      });
+
+      // Registrar XP feito no dia X (suporta ganho direto ou delta inicial -> final)
+      document.getElementById("form-xp-log").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const dateVal = document.getElementById("xp-date-input").value || getTodayIso();
+        const directGain = parseFloat(document.getElementById("xp-direct-gain-input").value);
+        const startXp = parseFloat(document.getElementById("xp-start-input").value);
+        const endXp = parseFloat(document.getElementById("xp-end-input").value);
+        const note = document.getElementById("xp-note-input").value.trim();
+
+        let computedXp = 0;
+        if (!Number.isNaN(directGain) && directGain > 0) {
+          computedXp = directGain;
+        } else if (!Number.isNaN(startXp) && !Number.isNaN(endXp) && endXp >= startXp) {
+          computedXp = endXp - startXp;
+        } else if (!Number.isNaN(directGain) && directGain === 0) {
+          computedXp = 0;
+        } else {
+          showToast("Informe o XP ganho no dia ou EXP Inicial e Final válidos.", "amber");
+          return;
+        }
+
+        state.character.selectedExpDate = dateVal;
+        state.character.xpLogs.push({
+          id: "xp-" + Date.now(),
+          date: dateVal,
+          xpGained: Math.round(computedXp),
+          note: note || "EXP Diário"
+        });
+
+        document.getElementById("xp-direct-gain-input").value = "";
+        document.getElementById("xp-start-input").value = "";
+        document.getElementById("xp-end-input").value = "";
+        document.getElementById("xp-note-input").value = "";
+
+        saveState();
+        renderExpTab();
+        showToast(`XP registrado para ${dateVal}: ${formatCompactXp(computedXp)}.`, "emerald");
+      });
+
+      // Remover registro de XP
+      document.getElementById("xp-history-body").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-remove-xp-id]");
+        if (!btn) return;
+        const id = btn.dataset.removeXpId;
+        state.character.xpLogs = state.character.xpLogs.filter(l => l.id !== id);
+        saveState();
+        renderExpTab();
+        showToast("Registro de XP removido.", "sky");
+      });
+
+      // Salvar configuração da aba API
+      document.getElementById("form-api-config").addEventListener("submit", (e) => {
+        e.preventDefault();
+        state.apiConfig.baseUrl = (document.getElementById("api-base-url-input").value || "").trim();
+        state.apiConfig.syncMode = document.getElementById("api-sync-mode-select").value;
+        state.apiConfig.apiKey = (document.getElementById("diag-api-key").value || "").trim();
+        state.apiConfig.walletAddress = (document.getElementById("diag-wallet").value || "").trim() || DEFAULT_WALLET_ADDRESS;
+        state.apiConfig.characterId = (document.getElementById("diag-char-id").value || "").trim() || DEFAULT_CHARACTER_ID;
+        saveState();
+        renderHeaderAndKpis();
+        renderRewardsTab();
+        renderApiTab();
+        showToast("Configuração, carteira e Character ID salvos. A chave permanece apenas na memória.", "emerald");
+      });
+
+      // Cotação NXPC/USD manual
+      document.getElementById("nxpc-price-input").addEventListener("input", (e) => {
+        const val = parseFloat(e.target.value);
+        state.nxpcUsd = Number.isNaN(val) || val < 0 ? 0 : val;
+        saveState();
+        renderAll();
+      });
+
+      // Taxa USD/BRL manual
+      document.getElementById("usd-brl-input").addEventListener("input", (e) => {
+        const val = parseFloat(e.target.value);
+        state.usdBrl = Number.isNaN(val) || val < 0 ? 0 : val;
+        saveState();
+        renderHeaderAndKpis();
+      });
+
+      // Botão Atualizar NXPC via CoinGecko
+      document.getElementById("btn-refresh-nxpc").addEventListener("click", () => {
+        fetchNxpcFromCoinGecko(true);
+      });
+
+      // Aba Drops: delegação de eventos na tabela
+      const dropsBody = document.getElementById("drops-table-body");
+      dropsBody.addEventListener("input", (e) => {
+        const priceId = e.target.dataset.dropPriceId;
+        const qtyId = e.target.dataset.dropQtyId;
+
+        if (priceId) {
+          const item = state.ftItems.find(i => i.id === priceId);
+          if (item) {
+            const val = parseFloat(e.target.value);
+            item.unitNeso = Number.isNaN(val) || val < 0 ? 0 : val;
+            saveState();
+            renderHeaderAndKpis();
+            renderRewardsTab();
+            renderDropsTab();
+          }
+        } else if (qtyId) {
+          const item = state.ftItems.find(i => i.id === qtyId);
+          if (item) {
+            const val = parseInt(e.target.value, 10);
+            item.qty = Number.isNaN(val) || val < 0 ? 0 : val;
+            saveState();
+            renderHeaderAndKpis();
+            renderRewardsTab();
+            renderDropsTab();
+          }
+        }
+      });
+
+      dropsBody.addEventListener("click", (e) => {
+        const actionBtn = e.target.closest("[data-qty-action]");
+        if (actionBtn) {
+          const id = actionBtn.dataset.dropId;
+          const action = actionBtn.dataset.qtyAction;
+          const item = state.ftItems.find(i => i.id === id);
+          if (!item) return;
+
+          const current = Number(item.qty) || 0;
+          if (action === "inc1") item.qty = current + 1;
+          else if (action === "inc5") item.qty = current + 5;
+          else if (action === "dec") item.qty = Math.max(0, current - 1);
+
+          saveState();
+          renderHeaderAndKpis();
+          renderRewardsTab();
+          renderDropsTab();
+          return;
+        }
+
+        const removeBtn = e.target.closest("[data-remove-drop-id]");
+        if (removeBtn) {
+          const id = removeBtn.dataset.removeDropId;
+          state.ftItems = state.ftItems.filter(i => i.id !== id);
+          saveState();
+          renderHeaderAndKpis();
+          renderRewardsTab();
+          renderDropsTab();
+          showToast("Item customizado removido.", "sky");
+        }
+      });
+
+      // Formulário de item customizado
+      document.getElementById("btn-open-add-item").addEventListener("click", () => {
+        document.getElementById("add-item-card").classList.remove("hidden");
+        document.getElementById("new-item-name").focus();
+      });
+
+      document.getElementById("btn-close-add-item").addEventListener("click", () => {
+        document.getElementById("add-item-card").classList.add("hidden");
+      });
+
+      document.getElementById("form-add-item").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("new-item-name").value.trim();
+        const tag = document.getElementById("new-item-tag").value.trim() || "Custom FT";
+        const price = Math.max(0, parseFloat(document.getElementById("new-item-price").value) || 0);
+        const qty = Math.max(0, parseInt(document.getElementById("new-item-qty").value, 10) || 0);
+
+        if (!name) return;
+
+        state.ftItems.push({
+          id: "custom-" + Date.now(),
+          name,
+          tag,
+          unitNeso: price,
+          qty
+        });
+
+        e.target.reset();
+        document.getElementById("new-item-qty").value = "0";
+        document.getElementById("add-item-card").classList.add("hidden");
+        saveState();
+        renderHeaderAndKpis();
+        renderRewardsTab();
+        renderDropsTab();
+        showToast(`Item "${name}" adicionado.`, "emerald");
+      });
+
+      document.getElementById("btn-clear-drop-qtys").addEventListener("click", () => {
+        state.ftItems.forEach(i => { i.qty = 0; });
+        saveState();
+        renderHeaderAndKpis();
+        renderRewardsTab();
+        renderDropsTab();
+        showToast("Quantidades dos itens zeradas.", "sky");
+      });
+
+      // Aba Bosses: Filtro de Pool e Busca
+      document.getElementById("pool-filter-buttons").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-pool-filter]");
+        if (!btn) return;
+        state.poolFilter = btn.dataset.poolFilter;
+        saveState();
+        renderBossesTab();
+      });
+
+      document.getElementById("boss-search-input").addEventListener("input", (e) => {
+        state.bossSearch = e.target.value;
+        renderBossesTab();
+      });
+
+      document.getElementById("btn-clear-boss-clears").addEventListener("click", () => {
+        state.bosses.forEach(b => { b.clears = 0; });
+        saveState();
+        renderHeaderAndKpis();
+        renderRewardsTab();
+        renderBossesTab();
+        showToast("Clears dos bosses zerados.", "sky");
+      });
+
+      // Aba Bosses: Tabela
+      const bossesBody = document.getElementById("bosses-table-body");
+      bossesBody.addEventListener("input", (e) => {
+        const baseId = e.target.dataset.bossBaseId;
+        const clearsId = e.target.dataset.bossClearsId;
+
+        if (baseId) {
+          const boss = state.bosses.find(b => b.id === baseId);
+          if (boss) {
+            const val = parseFloat(e.target.value);
+            boss.baseNeso = Number.isNaN(val) || val < 0 ? 0 : val;
+            saveState();
+            renderHeaderAndKpis();
+            renderRewardsTab();
+            renderBossesTab();
+          }
+        } else if (clearsId) {
+          const boss = state.bosses.find(b => b.id === clearsId);
+          if (boss) {
+            const val = parseInt(e.target.value, 10);
+            boss.clears = Number.isNaN(val) || val < 0 ? 0 : val;
+            saveState();
+            renderHeaderAndKpis();
+            renderRewardsTab();
+            renderBossesTab();
+          }
+        }
+      });
+
+      bossesBody.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-boss-clear-action]");
+        if (!btn) return;
+        const boss = state.bosses.find(b => b.id === btn.dataset.bossId);
+        if (!boss) return;
+
+        const current = Number(boss.clears) || 0;
+        if (btn.dataset.bossClearAction === "inc") boss.clears = current + 1;
+        else if (btn.dataset.bossClearAction === "dec") boss.clears = Math.max(0, current - 1);
+
+        saveState();
+        renderHeaderAndKpis();
+        renderRewardsTab();
+        renderBossesTab();
+      });
+
+      // Aba API & Diagnóstico
+      document.getElementById("btn-diag-coingecko").addEventListener("click", async () => {
+        const statusBadge = document.getElementById("diag-status-code");
+        const output = document.getElementById("diag-output");
+        statusBadge.textContent = "CONSULTANDO...";
+        output.textContent = "Consultando CoinGecko (/api/v3/simple/price?ids=nexpace&vs_currencies=usd)...";
+
+        const res = await fetchNxpcFromCoinGecko(false);
+        if (res.ok) {
+          statusBadge.textContent = `HTTP ${res.status}`;
+          output.textContent = JSON.stringify({
+            source: "coingecko",
+            nxpcUsd: state.nxpcUsd,
+            oneNesoUsd: nesoToUsd(1),
+            raw: res.data
+          }, null, 2);
+          showToast(`CoinGecko OK: NXPC = $${state.nxpcUsd}`, "emerald");
+        } else {
+          statusBadge.textContent = "ERRO";
+          output.textContent = `Falha ao consultar CoinGecko: ${res.error}\nVocê pode inserir a cotação NXPC/USD manualmente na barra superior.`;
+          showToast("Falha na consulta à CoinGecko.", "rose");
+        }
+      });
+
+      document.getElementById("btn-diag-msu-api").addEventListener("click", testMsuOpenApi);
+      document.getElementById("btn-diag-simulate-fallback").addEventListener("click", simulateFallbackResponse);
+      document.getElementById("btn-msu-sync").addEventListener("click", () => syncWithWait());
+      document.getElementById("btn-sync-now").addEventListener("click", () => syncWithWait());
+      document.getElementById("btn-sync-cancel").addEventListener("click", () => { if (syncRun) { syncRun.cancel = true; syncRun.skip?.(); } });
+      { const n = new Date(), m = n.getHours() * 60 + n.getMinutes();      // perto do reset: já marca "aguardar semanais"
+        document.getElementById("sync-wait-weekly").checked = n.getDay() === 3 && m >= BOSS_RESET_HOUR * 60 && m <= BOSS_RESET_HOUR * 60 + 40; }
+      document.getElementById("exp-target-level").addEventListener("input", (e) => {
+        state.expSimulation.targetLevel = Math.max(1, parseInt(e.target.value, 10) || 1); saveState(); renderExpCharacter();
+      });
+      document.getElementById("bosses-table-body").addEventListener("change", (e) => {
+        const sel = e.target.closest("[data-boss-cycle-id]");
+        if (!sel) return;
+        const boss = state.bosses.find(b => b.id === sel.dataset.bossCycleId);
+        if (boss) { boss.poolId = sel.value; saveState(); renderBossesTab(); }
+      });
+
+      // Exportar / Importar / Resetar JSON
+      document.getElementById("btn-export-json").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify({ ...state, apiConfig: { ...state.apiConfig, apiKey: "" } }, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `msu-lab-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Backup JSON exportado com sucesso.", "emerald");
+      });
+
+      document.getElementById("import-json-input").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(String(reader.result || "{}"));
+            const def = createDefaultState();
+            state = {
+              ...def,
+              ...imported,
+              character: { ...def.character, ...(imported.character || {}) },
+              expSimulation: { ...def.expSimulation, ...(imported.expSimulation || {}) },
+              directHistory: { ...def.directHistory, ...(imported.directHistory || {}) },
+              apiConfig: {
+                ...def.apiConfig,
+                ...(imported.apiConfig || {}),
+                walletAddress: imported.apiConfig?.walletAddress || DEFAULT_WALLET_ADDRESS,
+                characterId: imported.apiConfig?.characterId || DEFAULT_CHARACTER_ID
+              },
+              ftItems: Array.isArray(imported.ftItems) && imported.ftItems.length ? imported.ftItems : def.ftItems,
+              bosses: Array.isArray(imported.bosses) && imported.bosses.length ? imported.bosses : def.bosses
+            };
+            saveState();
+            renderAll();
+            showToast("Dados importados do JSON com sucesso.", "emerald");
+          } catch (err) {
+            showToast("Arquivo JSON inválido.", "rose");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("btn-reset-defaults").addEventListener("click", () => {
+        state = createDefaultState();
+        saveState();
+        renderAll();
+        showToast("Dados restaurados para os valores padrão.", "sky");
+      });
+    }
+
+    // Inicialização
+    document.addEventListener("DOMContentLoaded", () => {
+      bindEvents();
+      const weekCard = document.getElementById("week-summary-card");
+      const todayPanel = document.getElementById("tab-panel-neso-today");
+      if (weekCard && todayPanel) todayPanel.appendChild(weekCard);
+      renderAll();
+      dailyTick();                       // fecha semana vencida e faz o registro das 21:05 (se já passou)
+      setInterval(dailyTick, 30000);
+      if (state.apiConfig.syncMode === "auto-when-ready") {
+        testMsuOpenApi();
+      }
+    });
+  </script>
+</body>
+</html>
